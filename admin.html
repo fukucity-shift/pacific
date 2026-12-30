@@ -1,7 +1,131 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>パシフィック｜日勤管理者</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f1f6f7;color:#173447;font:15px/1.65 system-ui,sans-serif}main,header{max-width:1260px;margin:auto;padding:18px}header{display:flex;justify-content:space-between;align-items:center}header b{font-size:19px}small,label{font-size:13px;color:#486576}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(22px,4vw,30px)}h2{font-size:20px}section,dialog{border:1px solid #d7e4e8;background:white;border-radius:17px;padding:clamp(13px,3vw,25px);margin-bottom:15px;box-shadow:0 4px 14px #21485a08}dialog{width:min(94%,540px);margin:auto;color:inherit}dialog::backdrop{background:#102a3bb0}button,input,select,textarea{font:inherit;color:inherit;border-radius:9px;border:1px solid #bdd1d9;background:white;padding:9px;max-width:100%}button,summary{cursor:pointer;font-weight:650}button:hover{box-shadow:0 0 0 2px #59b7b8}button:disabled{opacity:.52;cursor:default}button.go,.on{background:#006c69;color:white;border-color:#006c69}nav,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:18px}nav button{padding:13px 3px}label{display:block;margin:9px 0}input:not([type=checkbox]),textarea,label select{width:100%;display:block;font-size:16px}input[type=checkbox]{accent-color:teal;width:18px;height:18px;vertical-align:middle}.hero{background:#10394b;color:white;border:0}.hero small{color:#c6eae6}.hero strong{font-size:32px}.tag,.hint{border-radius:8px;background:#dff4ee;color:#095a53;padding:5px 10px}.hint{padding:12px;margin:10px 0}.warn{color:#913a1c;background:#fff0dc}.scroll{overflow:auto;max-height:62vh}table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap}th,td{border-bottom:1px solid #dfebef;text-align:center;padding:7px 5px;background:white}th{position:sticky;top:0;z-index:2;background:#e9f1f4}td:first-child,th:first-child{position:sticky;left:0;font-weight:650;text-align:left;z-index:1}th:first-child{z-index:3}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.grid button{padding:6px 0;min-height:62px;font-size:14px}.grid span{display:block;font-size:12px}.e{background:#fff0c9;color:#774400}.l{background:#e7e6ff;color:#433988}.rest{background:#ffe7e9;color:#94354b}.red{color:#b43b46}.box{max-width:560px;margin:auto}.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid #dfeaec}details{padding:10px 0}.sheet button{padding:5px;min-width:60px;font-size:13px}.sheet td{padding:3px}.sheet button:disabled{opacity:1;border:none}.status{padding:8px 16px;background:#ddf3ee;font-weight:600;text-align:center}.muted{color:#627a86}#msg{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#15364a;color:white;padding:12px;border-radius:10px;z-index:9;max-width:94%;width:max-content}#msg:empty{display:none}progress{width:100%;accent-color:#42cdb3}@media(max-width:640px){main,header{padding:10px}nav{grid-template-columns:1fr 1fr}header b{font-size:16px}.grid{gap:3px}.grid button{font-size:13px}.line{gap:4px}body{font-size:14px}}
-.login{margin-top:4vh;max-width:460px}.login button.go{width:100%;margin:10px 0;padding:13px}.login input,.login select{padding:12px;margin-top:4px}.login label{margin:15px 0}.login h1{font-size:24px}.login p{color:#496574}.login section{border-top:5px solid #153f62}/* Shared signed-in administration screens */
+.login{margin-top:4vh;max-width:460px}.login button.go{width:100%;margin:10px 0;padding:13px}.login input,.login select{padding:12px;margin-top:4px}.login label{margin:15px 0}.login h1{font-size:24px}.login p{color:#496574}.login section{border-top:5px solid #153f62}*{box-sizing:border-box}body{background:#edf2f5;color:#183047;margin:0;font:16px system-ui,sans-serif}main{max-width:850px;margin:auto;padding:16px}header,section{border-radius:12px;padding:20px;margin-bottom:14px}header{color:white;background:#173c55}header h1{font-size:23px;margin:0 0 6px}section{background:white;border:1px solid #d6e0e6}h2{font-size:19px;margin:0 0 12px}label{display:block;margin:12px 0 6px;font-weight:600}input,button,select{font:inherit;padding:12px;border-radius:7px;border:1px solid #aabac6}input,select{width:100%;background:white;color:#183047}button{cursor:pointer;background:#176c80;color:white;border-color:#176c80;font-weight:600;margin-top:12px;min-height:44px}button.secondary{background:white;color:#183047;border-color:#aabac6}button:disabled{opacity:.5;cursor:default}p{line-height:1.6}small,.muted{color:#526672}.warn{color:#8b4a11;background:#fff4dd;padding:12px;border-radius:7px}.err{color:#a22222}.ok{color:#146340}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}img{width:200px;max-width:100%;height:200px;object-fit:contain}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px;text-align:left;border-bottom:1px solid #d6e0e6;vertical-align:top;overflow-wrap:anywhere}th{background:#edf2f5}details{margin:10px 0}code{overflow-wrap:anywhere;user-select:all} [hidden]{display:none!important}#planner{background:#f2f8fa;padding:16px;border:1px solid #d2e3e8;border-radius:10px}summary{cursor:pointer;font-weight:600;padding:8px 0}#limits label{display:flex;align-items:center;gap:8px;justify-content:space-between}#limits input{width:85px}#grid,#issues{overflow:auto;max-height:55vh}#issues{max-height:170px}#warnings{color:#914313}#grid th{position:sticky;top:0;background:#183e54;color:white;z-index:1;white-space:nowrap}#grid tr>:first-child{position:sticky;left:0;background:#e2edf1;color:#183e54;z-index:2;min-width:108px;max-width:150px}#grid th:first-child{z-index:3}#grid td{padding:4px;background:white;vertical-align:middle}#grid select{width:162px;padding:8px;font-size:13px}#grid .rest{background:#eff1f5}#grid .early{background:#dff4ef}#grid .late{background:#fff0d6}#grid .holiday{background:#8b4053}#skip,#planStatus{margin-top:8px;overflow-wrap:anywhere}#draft[hidden]{display:none}
+body{font-size:18px;line-height:1.5}
+main:has(#dashboard:not([hidden])){max-width:none;padding:12px}
+#dashboard{padding:16px}
+#dashboard h2,header h1{font-size:25px}
+#dashboard h3{font-size:22px}
+table{font-size:18px}
+#staffForm,#pinForm,#detailPerson,#detailMonth{max-width:720px}
+#planner{padding:12px}
+#grid{max-height:70vh;border:1px solid #c7d6de;border-radius:8px;scroll-padding:65px 0 0 148px}
+#grid table{border-collapse:separate;border-spacing:0}
+#grid th,#grid td{text-align:center;border-right:1px solid #d7e3e9}
+#grid th{padding:9px 4px}
+#grid th small{display:block;color:white}
+#grid tr>:first-child{min-width:136px;font-weight:700;text-align:left;padding:8px}
+#grid td:not(:first-child){vertical-align:top;padding:4px;min-width:146px}
+#grid .shiftChoice{position:relative;display:flex;flex-direction:column;justify-content:center;min-height:66px;border:1px solid #a5bbc7;border-radius:7px;font-weight:700;background-color:#fff}
+#grid .shiftChoice.rest{background:#eff1f5}
+#grid .shiftChoice.early{background:#dff4ef}
+#grid .shiftChoice.late{background:#fff0d6}
+#grid .shiftChoice:focus-within,#grid .shiftChoice:hover{outline:3px solid #15718b;outline-offset:-2px}
+#grid .shiftChoice:after{content:"";position:absolute;right:9px;top:12px;border:solid #365e70;border-width:0 2px 2px 0;transform:rotate(45deg);width:6px;height:6px;pointer-events:none}
+#grid .shiftChoice b{font-size:19px;padding:0 15px;line-height:1.3}
+#grid .shiftChoice span{font:600 18px/1.5 Arial,sans-serif;white-space:nowrap}
+#grid select{width:100%;height:100%;inset:0;position:absolute;opacity:0;cursor:pointer;font-size:18px}
+#grid small{font-size:16px;line-height:1.4}
+#grid td small{display:block;padding-top:4px;color:#29485b}
+#limits{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:0 24px}
+@media(max-width:700px){main:has(#dashboard:not([hidden])),#dashboard,#planner{padding:6px}#grid tr>:first-child{min-width:88px;max-width:100px;font-size:16px}#grid{scroll-padding-left:100px}table{font-size:16px}td,th{padding:6px}}
+#dutyOptions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:8px 20px}
+#dutyOptions label{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#dutyOptions select{width:175px}
+#grid .job{display:block;font-size:16px;font-weight:bold;color:#141414;border-radius:4px}
+#grid .job0{background:#ff0000}#grid .job1{background:#ffc000}#grid .job2{background:#7030a0;color:white}#grid .job3{background:#ffff00}
+#jobsView{overflow:auto;max-height:50vh}#jobsView table{min-width:650px}#jobsView th{position:sticky;top:0}#template{max-width:550px}
+ 
+.wishNav,.wishStats,.wishTop{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.wishNav button{margin:0;padding:9px 15px}
+.wishNav select{flex:1;min-width:180px}
+.wishTop{margin:18px 0 4px;justify-content:space-between}
+.wishTop strong{font-size:21px}
+#detailContents p{margin:5px 0 10px;overflow-wrap:anywhere;white-space:pre-wrap}
+.wishStats{margin:10px 0}
+.wishStats span{padding:6px 12px;border-radius:6px;font-weight:600}
+.wishScroll{overflow:auto;border:1px solid #ccd9e1;border-radius:9px}
+.wishCal{table-layout:fixed;min-width:850px;font-size:16px}
+.wishCal th{text-align:center;padding:7px;background:#203f55;color:white}
+.wishCal th:first-child{background:#903d50}.wishCal th:last-child{background:#285b8b}
+.wishCal td{border:1px solid #ccd9e1;padding:6px 9px;height:86px;line-height:1.4;background:white}
+.wishCal b{display:block;color:#233c51}.wishCal .sun{color:#ab1836}.wishCal .sat{color:#18579e}
+.wishCal strong,.wishCal span{display:block}
+.wishCal .note{margin-top:4px;border-top:1px solid #0002;padding-top:4px;white-space:pre-wrap;color:#243e52}
+.wishCal .pad{background:#f7fafc}
+#detailContents .rest{background:#ffe5e6;color:#911b31}
+#detailContents .paid{background:#eee6fc;color:#60349d}
+#detailContents .am{background:#dff1ff;color:#124e80}
+#detailContents .pm{background:#ffefd8;color:#874206}
+#detailContents .normal{background:#d7f5ee;color:#105d50}
+#detailContents .ym{background:#e2f1d6;color:#315923}
+#detailContents .closed{background:#e5e9ed;color:#53606b}
+#detailContents .open{background:#f0f7ff;color:#335678}
+@media(max-width:600px){.wishNav select{flex-basis:100%}.wishNav button{flex:1}.wishStats span{font-size:15px}}
+
+#dashboard #planner{background:transparent;padding:0;border:none}
+#dayBody{margin-top:12px;padding:14px;background:#f4f8fa;border:1px solid #d2e3e8;border-radius:10px}
+#dashboard #rosterPanel{margin:10px 0;gap:8px;display:flex;flex-wrap:wrap}
+#dashboard #rosterStatus{margin:8px 0;overflow-wrap:anywhere}
+#dashboard #rosterStatus:empty{display:none}
+#dashboard .staffWish{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;margin:0;text-align:left;padding:12px 6px;border:none;border-radius:0;border-bottom:1px solid #dbe6ec;scroll-margin:85px}
+#dashboard .staffWish[aria-expanded=true]{background:#edf7f6}
+.staffWish strong{min-width:9em;overflow-wrap:anywhere}
+.staffWish strong:before{content:'▸';display:inline-block;width:1.4em;color:#116b62}
+.staffWish[aria-expanded=true] strong:before{content:'▾'}
+.staffWish small{font-size:14px;font-weight:400;color:#526775}
+.staffWish .pending{color:#894710}
+#wishViewer{padding:12px;background:#f4f8fa;border-radius:8px}
+#dashboard .copyBox>summary{padding:0}
+#dashboard #dayBody details>summary{cursor:pointer}
+@media(max-width:700px){
+ #dashboard #dayBody,#wishViewer{padding:8px}
+ #dashboard #rosterPanel button{flex:1 1 145px}
+ #dashboard .staffWish{gap:5px 10px}
+ .staffWish small{flex-basis:100%;padding-left:1.4em}
+ .wishNav select{flex-basis:100%}
+}
+
+.loginOptions{margin:16px 0}.loginOptions label{display:flex;align-items:center;gap:9px;min-height:36px;margin:3px 0;font-size:16px;cursor:pointer}.loginOptions input{width:19px;height:19px;min-height:0;flex:none;margin:0;padding:0;accent-color:#126560}.loginOptions p{font-size:14px;line-height:1.6;margin:7px 0;color:#526479}
+body:has(#login:not([hidden])){background:#edf2f5;color:#183047;font:16px/1.5 system-ui,sans-serif}
+main:has(#login:not([hidden])){max-width:560px;padding:16px;margin:0 auto}
+main>header{background:#173c55;color:white;border-radius:14px;margin:0 0 14px;padding:20px;line-height:1.5}
+main>header h1{font-size:23px;margin:4px 0 0}
+main>header small{font-size:14px;letter-spacing:1px;color:#b4eee5}
+#login{background:white;padding:20px;border:1px solid #d6e0e6;border-radius:14px}
+#login h2{font-size:20px;margin:0 0 4px}
+#login .intro{font-size:14px;color:#526479;margin:0 0 16px;line-height:1.6}
+#login form>label{margin:12px 0 6px}
+#login form>input{padding:11px;border:1px solid #aabac6;border-radius:8px;color:#183047;display:block;width:100%}
+#login button{width:100%;border:none;background:#136762;color:white;padding:12px;min-height:46px;margin:0;border-radius:8px}
+#login .loginOptions label{min-height:40px}
+#login .loginOptions input{display:inline-block;appearance:auto}
+#login .loginOptions p{margin:8px 0;color:#526479}
+#login input:focus-visible,#login button:focus-visible{outline:3px solid #198c9b;outline-offset:2px}
+#message:empty{display:none}
+
+
+#proxyOpen,#proxyDialog button{cursor:pointer;background:white;color:#16445b;border:1px solid #99afbc;border-radius:8px;font:600 16px/1.4 system-ui;padding:10px;margin:0;min-height:44px}
+#proxyOpen,#proxyDialog #proxySubmit,#proxyDialog #proxyRead{background:#136762;color:white;margin:10px 0}
+#proxyDialog{border:none;border-radius:14px;color:#173047;width:min(96vw,580px);padding:14px;max-height:92dvh;box-sizing:border-box;font:16px/1.5 system-ui}
+#proxyDialog::backdrop{background:#0d233e99}
+#proxyDialog .proxyBar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#proxyDialog h2{font-size:18px;margin:0}#proxyDialog p{margin:8px 0;font-size:14px}
+#proxyDialog textarea,#proxyDialog select{width:100%;font:inherit;border:1px solid #abc;border-radius:8px;padding:8px}
+#proxyDialog .err{color:#a11727;font-weight:bold}
+#proxyChoices,#proxyCalendar{display:grid;gap:6px;text-align:center;margin:14px 0;grid-template-columns:repeat(2,1fr)}
+#proxyCalendar{grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+#proxyDialog #proxyCalendar button{padding:3px 0;white-space:pre-line;font-size:clamp(11px,3vw,14px);min-height:52px}
+#proxyDialog [data-value="E"]{background:#dff4ef;color:#10564b}
+#proxyDialog [data-value="L"]{background:#fff0d6;color:#804005}
+#proxyDialog [data-value="有"]{background:#fff0bb}
+#proxyDialog [data-value="休"]{background:#ffe0e0}
+#proxyDialog [data-value="Y"],#proxyDialog [data-value="N"]{background:#deedff}
+#proxyDialog [data-value="X"]{background:#e8e0ff}
+#proxyDialog [aria-pressed=true]{outline:2px solid #174e60}
+
+/* Shared signed-in administration screens */
 body:has(.workspace:not([hidden])){background:#edf2f5;color:#183047;font:16px/1.55 system-ui,sans-serif}
 body main:has(.workspace:not([hidden])){max-width:1600px;padding:16px;margin:auto}
 main:has(.workspace:not([hidden]))>header{margin:0;padding:18px 22px;border-radius:14px 14px 0 0}
@@ -57,7 +181,38 @@ main:has(.workspace:not([hidden]))>:is(#message,#feedback).err{background:#ffebe
 .workspace .copyBox .actions{margin:8px 0 0}
 #autoExportStatus:empty{display:none}
 
-main{max-width:1600px}main>header{display:block;background:#173c55;color:white;border-radius:14px;max-width:none;padding:20px}header small{color:white}.jump{display:flex}#account{margin-left:auto}.workspace button.go{background:#116b62;color:white}.workspace .sheet button{font-size:13px;padding:4px;min-width:58px;margin:0}.workspace button.e{background:#dff4ef}.workspace button.l{background:#fff0d6}.workspace button.rest{background:#ffe0e0}.workspace .sheet button:disabled{opacity:1}.workspace section{box-shadow:none}.controls input[type=month]{width:auto}.workspace .line{padding:6px 0}#banner{font-size:12px;color:#576978;background:none}.workspace .controls select{width:auto}.login{margin:16px auto}.workspace .jump{display:flex;grid-template-columns:none}.workspace .controls .go{color:white;background:#116b62}.workspace .cal button{min-height:58px;padding:1px;font-size:14px}.workspace .choices button{padding:6px}.workspace .choices button[aria-pressed=true]{outline:3px solid #176c80}.workspace .cal button.selected{outline:2px solid #176c80}.workspace .cal button[data-value=休]{background:#ffe0e0}.workspace .cal button[data-value=有]{background:#fff0bb}.workspace :is(.cal,.choices) button[data-value=E]{background:#dff4ef}.workspace :is(.cal,.choices) button[data-value=L]{background:#fff0d6}.cal,.choices{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.choices{grid-template-columns:1fr 1fr}.cal small{white-space:pre-line}.cal small,.cal b,.choices span{display:block}.demo{background:#fff4d7;padding:10px}.workspace #viewer{scroll-margin-top:20px}.workspace .actions{display:grid}.workspace .sheet td{padding:3px}
+main>header{display:block;max-width:none;margin:0 0 14px}main>header small{color:#fff}main>header h1{color:white}#banner:empty{display:none}
+#dashboard .jump{position:static;box-shadow:none}#dashboard .jump a{text-align:left}#dashboard #logout{padding:9px 14px}#dashboard #staffForm,#dashboard #pinForm{max-width:640px}
+#dashboard #pt .line{display:grid;grid-template-columns:1fr auto}#dashboard input[type=checkbox],dialog input[type=checkbox]{width:18px}
+#dashboard .sheet button{padding:5px;margin:0;min-width:62px}#dashboard .sheet td{padding:3px}#dashboard .sheet button.e,.choices button[data-value=E],.cal button[data-value=E]{background:#dff4ef;color:#13594a}
+#dashboard .sheet button.l,.choices button[data-value=L],.cal button[data-value=L]{background:#ffefd8;color:#874206}
+#dashboard .sheet button.rest,.cal button[data-value=休]{background:#ffe5e6;color:#911b31}
+#dashboard .sheet button:disabled{opacity:1}
+#dashboard .sheet td:first-child{white-space:nowrap;position:sticky;left:0;background:white}
+#dashboard .sheet th{white-space:nowrap}#dashboard .sheet th:first-child{z-index:4;left:0}
+#dashboard .staffWish[aria-expanded=true]{background:#edf7f6}
+#viewer{scroll-margin-top:12px}#viewer:not(:empty){padding:12px;background:#f5f9fc;border:1px solid #d4e4e9;border-radius:10px}
+dialog:has(#proxyEditor){width:min(94vw,780px);max-height:92vh;overflow:auto;padding:12px}
+#proxyEditor .box{max-width:100%}
+#proxyEditor .row{position:sticky;top:0;background:white}
+.cal,.choices{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.choices{grid-template-columns:1fr 1fr}
+.cal small{white-space:pre-line}.cal small,.cal b,.choices span{display:block}
+.cal button,.choices button{color:#183047;background:white;padding:5px;margin:0;overflow-wrap:anywhere}
+.cal button{min-height:60px;padding:2px;font-size:14px}.cal button[data-value=有]{background:#eee6fc}.cal .sun{color:#ab1836}.cal .sat{color:#18579e}
+.choices button[aria-pressed=true],.cal button.selected{outline:3px solid teal}.demo{background:#fff4d7;padding:10px}
+#proxyEditor .actions{display:flex;gap:8px;flex-wrap:wrap}#proxyEditor textarea{min-height:85px}
+@media(max-width:600px){#proxyEditor section{padding:7px}dialog:has(#proxyEditor){padding:4px}.cal button{font-size:12px}.cal small{font-size:10px}#dashboard #viewer{padding:5px}}
+main>header small{color:#b4eee5}#dashboard label,#login label{font-size:16px;color:#183047}#dashboard details{padding:0}
+#dashboard .wishCal td:first-child,#dashboard .wishCal th:first-child{position:static}
+#dashboard .wishCal td{white-space:normal;overflow-wrap:anywhere}
+#dashboard #viewer .wishNav select{min-width:min(180px,100%)}
+#dashboard #staffForm input[type=checkbox]{max-width:18px}
+#dashboard .controls input[type=month]{width:auto}
+#dashboard .staffWish small{white-space:normal}
+#dashboard .line label{margin:0}
+#proxyEditor .choices button{white-space:normal}
+#proxyEditor .cal button{margin:0;min-width:0}
+#proxyEditor .cal small{white-space:pre-line}
 </style><body><main><div id=banner></div><header><small>パシフィック　／　管理者専用</small><h1>日勤シフト管理</h1></header><div id=accountTop></div><div id=app></div></main><div role=status id=msg></div><dialog id=modal></dialog><script>
 "use strict";
 const times=['7:30-16:30','8:00-17:00','8:30-17:30','9:00-18:00','9:30-18:30','10:00-19:00','7:30-13:00','8:00-13:30','13:00-18:30','13:30-19:00']
@@ -216,9 +371,12 @@ function wishes(i){
  let p=s.people[i],w=s.wishes[p.id],c=calendar(m);focusId=p.id
  edit=structuredClone(w||{days:c.days.map(()=>({code:'',note:''})),memo:''})
  choice='休';day=0
- $('body').innerHTML='<div class=box>'+box('<div class=row><h2>'+html(p.name)+'</h2>'+(staff?logoutBtn():btn('一覧に戻る','move(2)'))+'</div>'+(staff?monthBox():'<p>代理入力　'+m+'</p>')+'<p>提出期限：なし ／ '+(s.opened?'受付中':'受付停止')+'</p><p>空欄＝'+(part(p)?p.blank?'出勤'+p.blank:'確認待ち':'所定勤務日数の範囲内で出勤可能')+'</p><p class=status id=state>'+(w?.submitted?'提出済み':w?'下書き':'未提出')+'</p>')+
- box('<h2>希望を入力</h2><p class=demo><strong>勤務希望について</strong><br>必要な人数や他の職員の希望との兼ね合いで、ご希望どおりに勤務できない場合があります。あらかじめご了承ください。</p><p><small>希望区分を選んでから日付を押します。同じ希望区分の日付をもう一度押すと空欄に戻ります。</small></p><div id=choices></div><div id=cal class=cal></div><p id=counts></p><label id=noteLabel for=note>日付別備考</label><input id=note maxlength=150 placeholder="選択した日付の備考"><label for=memo>月全体の備考</label><textarea id=memo maxlength=400 placeholder="今月の連絡事項">'+html(edit.memo)+'</textarea><p><small>備考だけ変更するときは「備考のみ」を選んで日付を押してください。</small></p><div class=actions>'+btn('下書き保存（未提出）','submitWish(false)','',!s.opened)+btn(w?.submitted?'修正して提出':'提出する','submitWish(true)','primary',!s.opened)+btn('最新情報を読み込む',staff?'refresh()':'move(2)')+'</div>')+'</div>'
- $('note').disabled=$('memo').disabled=!s.opened
+ if(dialog.open)dialog.close()
+ pop('<div id=proxyEditor></div>')
+ dialog.oncancel=e=>{if(dirty&&!confirm('未保存の入力を破棄しますか？'))e.preventDefault();else dirty=false}
+ $('proxyEditor').innerHTML='<div class=box>'+box('<div class=row><h2>'+html(p.name)+'</h2>'+(staff?logoutBtn():btn('閉じる','leaveProxy()','secondary'))+'</div>'+(staff?monthBox():'<p>代理入力　'+m+'</p>')+'<p>提出期限：なし ／ '+(s.opened?'受付中':'受付終了・管理者のみ編集可')+'</p><p>空欄＝'+(part(p)?p.blank?'出勤'+p.blank:'確認待ち':'所定勤務日数の範囲内で出勤可能')+'</p><p class=status id=state>'+(w?.submitted?'提出済み':w?'下書き':'未提出')+'</p>')+
+ box('<h2>希望を入力</h2><p class=demo><strong>勤務希望について</strong><br>必要な人数や他の職員の希望との兼ね合いで、ご希望どおりに勤務できない場合があります。あらかじめご了承ください。</p><p><small>希望区分を選んでから日付を押します。同じ希望区分の日付をもう一度押すと空欄に戻ります。</small></p><div id=choices></div><div id=cal class=cal></div><p id=counts></p><label id=noteLabel for=note>日付別備考</label><input id=note maxlength=150 placeholder="選択した日付の備考"><label for=memo>月全体の備考</label><textarea id=memo maxlength=400 placeholder="今月の連絡事項">'+html(edit.memo)+'</textarea><p><small>備考だけ変更するときは「備考のみ」を選んで日付を押してください。</small></p><div class=actions>'+btn('下書き保存（未提出）','submitWish(false)','',!canProxy())+btn('代理提出する','submitWish(true)','primary',!canProxy())+btn('閉じる','leaveProxy()','secondary')+'</div>')+'</div>'
+ $('note').disabled=$('memo').disabled=!canProxy()
  $('memo').oninput=()=>{changed();edit.memo=val('memo')}
  $('note').oninput=()=>{changed();edit.days[day].note=val('note');calendarDraw()}
  let basic=part(p)?[['早','午前希'],['遅','午後希'],['可','出勤可能']]:[['早','午前希','7:30～16:30'],['遅','午後希','10:00～19:00'],['3','通常希','9:00～18:00']]
@@ -233,7 +391,7 @@ function changed(){dirty=true;$('state').textContent='変更あり（未保存�
 function choose(t){choice=t;$('chosen').textContent='選択中　'+(work(t)?times[t]:({'休':'希望休','有':'有給','早':'午前希','遅':'午後希','可':'出勤可能','備':'備考のみ'})[t]);for(let b of $('choices').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.code===t))}
 function dateEdit(i){
  day=i
- if(s.opened&&choice!=='備'){let d=edit.days[i];d.code=d.code===choice?'':choice;changed()}
+ if(canProxy()&&choice!=='備'){let d=edit.days[i];d.code=d.code===choice?'':choice;changed()}
  draw()
 }
 function draw(){
@@ -246,7 +404,7 @@ function calendarDraw(){
  $('cal').innerHTML=[...'日月火水木金土'].map((x,i)=>'<div class="weekday '+(i===0?'sun':i===6?'sat':'')+'">'+x+'</div>').join('')+'<div></div>'.repeat(c.week(0))+edit.days.map(({code,note},i)=>'<button class="'+(i===day?'selected':'')+'" data-value="'+tone(code)+'" onclick="dateEdit('+i+')"><b class="'+(c.week(i)===6?'sat':c.off(i)?'sun':'')+'">'+(i+1)+(note?'●':'')+'</b><small>'+html(work(code)?times[code].replace('-','\n'):code)+'</small></button>').join('')
  $('counts').textContent=['休','有','早','遅','可'].map((x,i)=>['希望休','有給','早番','遅番','出勤可'][i]+' '+edit.days.filter(d=>tone(d.code)===tone(x)).length).join(' ／ ')
 }
-function submitWish(submitted){if(!submitted&&edit.submitted&&!confirm('提出を取り下げ下書きに戻しますか？'))return;act('wish',{id:focusId,wish:{...edit,submitted}})}
+function submitWish(submitted){if(!canProxy())return;if(s.wishes[focusId]&&!confirm('現在の希望を上書きしますか？'))return;if(!submitted&&edit.submitted&&!confirm('提出を取り下げ下書きに戻しますか？'))return;act('wish',{id:focusId,wish:{...edit,submitted}})}
 
 function landing(title,content){
  $('accountTop').innerHTML=''
@@ -261,7 +419,8 @@ async function rpc(a,b={}){
  return http('/rest/v1/rpc/pacific_day',{a,b:{month:m,token,rev:s?.rev??0,version:s?.version??0,...b}},session?.access_token)
 }
 function home(){
- landing('管理者ログイン',field('メールアドレス','mail',localStorage.getItem(local('mail'))||'','email')+field('アプリ用パスワード','pass','','password')+check('rem','メールアドレスを記憶',!!localStorage.getItem(local('mail')))+check('keep','この端末でログインを維持（共用端末ではオフ）',false)+btn('ログイン','login()','go'))
+ app.innerHTML='<section id="login"><h2>管理者ログイン</h2><p class="intro">パシフィックの管理者アカウントを使用します。</p><form id="loginform" onsubmit="event.preventDefault();login()"><label for="mail">メールアドレス</label><input id="mail" type="email" required autocomplete="username"><label for="pass">パスワード</label><input id="pass" type="password" required autocomplete="current-password"><div class="loginOptions">\n<label><input type="checkbox" id="rem" autocomplete="off">メールアドレスを記憶する</label>\n<label><input type="checkbox" id="keep" autocomplete="off">ログイン状態を保持する</label>\n<p>自分専用の端末でのみ選択してください。ログアウトすると両方の記憶を解除します。</p>\n</div><button>ログイン</button></form></section>\n'
+ $('mail').value=localStorage.getItem(local('mail'))||''; $('rem').checked=!!$('mail').value
 }
 async function login(){
  let email=val('mail').trim()
@@ -270,33 +429,82 @@ async function login(){
 }
 async function exitApp(){
  if(busy||dirty&&!confirm('未保存の変更を破棄しますか？'))return
- if(!demo){localStorage.removeItem(local('refresh'));if(session)await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:apiKey,Authorization:'Bearer '+session.access_token}})}
+ if(!demo){localStorage.removeItem(local('mail'));localStorage.removeItem(local('refresh'));if(session)await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:apiKey,Authorization:'Bearer '+session.access_token}})}
  dirty=false;location.reload()
 }
 let expanded=false,viewerIndex=0
 const anchors=['reception','schedule','requests','members']
+const stamp=t=>t?html(new Date(t).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})):''
+const showing=()=>s.people.filter(p=>!p.inactive||s.wishes[p.id])
+const canProxy=()=>s.exists&&!s.locked
+function intake(){
+ const a=s.opened?'締め切り':s.exists?'再開し':'開始し'
+ if(confirm(m+' の日勤希望の受付を'+a+'ますか？'))act(s.opened?'close':'open')
+}
 function drawPage(){
- let ps=active(s),n=ps.filter(p=>s.wishes[p.id]?.submitted).length
+ let ps=active(s),visible=showing(),n=visible.filter(p=>s.wishes[p.id]?.submitted).length
  let block=(i,title,body)=>'<section class=block id="'+anchors[i]+'"><h2>'+title+'</h2>'+body+'</section>'
- let sel=ps.map(p=>[String(s.people.indexOf(p)),p.name])
- $('body').innerHTML='<div class=workspace id=dashboard><nav class=jump>'+tabs.map((x,i)=>'<a href="#'+anchors[i]+'">'+x+'</a>').join('')+'<span id=account>'+logoutBtn()+'</span></nav>'+
- block(0,'受付状況','<div class=controls>'+monthBox()+btn('希望を代理入力','move(2);showStaff(0)','go',!ps.length)+btn('再読み込み','refresh()')+'</div><p id=detailSummary>'+m+'　'+(s.locked?'確定済み':s.opened?'受付中':'受付停止')+'　提出済み '+n+' / '+ps.length+'人　未提出 '+(ps.length-n)+'人</p>'+btn(s.opened?'受付を締め切る':s.exists?'受付を再開':'受付を開始',s.opened?"act('close')":"act('open')",'go',s.locked)+'<details><summary>受付設定・案内リンク</summary><p>毎月1日に翌月分を自動で開始します。自動締切はありません。</p>'+btn('案内キーを再発行','invite()','',demo)+'</details>')+
- block(1,'シフト作成','<p>上で選んだ月の提出済み希望を使います。作成・修正した勤務表は自動保存されます。</p><div id=planner>'+btn(expanded?'配置条件・日勤案を閉じる':'配置条件・日勤案を開く','togglePlan()','go')+'<p>'+(s.locked?'確定済み':s.plan?'保存済み':'勤務表は未作成です')+'</p><div id=dayBody '+(expanded?'':'hidden')+'><details><summary>配置条件・月間日数</summary><p>施設長を除き、毎日4名以上、早番・遅番は各1名以上。前月を含め最大4連勤。</p>'+field('所定勤務日数（有給含む）','target',calendar(m,s.rules).target,'number','min=0 max=31')+btn('日数を保存','targetSave()','',s.locked||!s.exists)+'<p>勤務条件未確認：'+(ps.filter(p=>!ready(p)).map(p=>html(p.name)).join('、')||'なし')+'</p></details>'+roster()+'</div></div>')+
- block(2,'職員別の提出状況','<p>職員名を押すと希望と備考を確認できます。</p><div id=viewer></div>'+ps.map((p,i)=>{let w=s.wishes[p.id];return line(btn(p.name,'showStaff('+i+')'),(w?.submitted?'提出済み':w?'下書き':'未提出')+(w?.proxy?'　代理':'')+(w?.at?'　'+html(new Date(w.at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})):''))}).join(''))+
- block(3,'職員・PIN設定','<p>登録 '+s.people.length+'人 ／ 有効 '+ps.length+'人</p><label for=member>職員名</label><div class=controls><select id=member onchange="memberInfo()">'+opt([['','職員を選択'],...s.people.map((p,i)=>[String(i),p.name+(p.inactive?'（休止中）':'')])])+'</select>'+btn('職員を新規登録','person(-1)','go')+'</div><div id=memberInfo></div>')+'</div>'
+ const monthRows=(s.periods||[]).map(q=>'<tr><td>'+btn(q.month,"refresh('"+q.month+"')")+'</td><td>'+(q.locked?'確定済み':q.opened?'受付中':'受付終了')+'</td><td>'+q.submitted+'名</td></tr>').join('')
+ const list=visible.map((p,i)=>{
+ let w=s.wishes[p.id]
+ return '<div><button class="staffWish" id="wish'+i+'" aria-expanded="false" onclick="showStaff('+i+',true)"><strong>'+html(p.name)+(p.inactive?'（無効）':'')+'</strong><span class="'+(w?.submitted?'ok':'pending')+'">'+(w?.submitted?'提出済み':w?'下書き・未提出':'未入力')+(w?.proxy?'　代理':'')+'</span><small>'+stamp(w?.at)+'</small></button></div>'
+ }).join('')
+ $('body').innerHTML='<div class=workspace id=dashboard><nav class=jump aria-label="管理メニュー">'+tabs.map((x,i)=>'<a href="#'+anchors[i]+'">'+x+'</a>').join('')+'<button id=logout class=secondary onclick="exitApp()">ログアウト</button></nav>'+
+ block(0,'受付状況','<div class=controls>'+monthBox()+btn('希望を代理入力','proxy()','primary',!canProxy()||!ps.length)+btn('再読み込み','refresh()','secondary')+'</div><p id=detailSummary>'+m+'　'+(s.locked?'確定済み':s.opened?'受付中':s.exists?'受付終了':'未受付')+' ／ 表示対象 '+visible.length+'名 ／ 提出済み '+n+'名</p>'+btn(s.opened?'受付を締め切る':s.exists?'受付を再開する':'受付を開始する','intake()','primary',s.locked)+'<details><summary>月別の受付状況</summary><table><thead><tr><th>対象月</th><th>受付</th><th>提出数</th></tr></thead><tbody>'+monthRows+'</tbody></table></details><details><summary>受付設定・案内リンク</summary><p>毎月1日に翌月分を自動で開始します。自動締切はありません。</p>'+btn('案内キーを再発行','invite()','',demo)+'</details>')+
+ block(1,'シフト作成','<p>上で選んだ月の提出済み希望を使います。作成・修正した勤務表は自動保存されます。</p><div id=planner>'+btn(expanded?'配置条件・日勤案を閉じる':'配置条件・日勤案を開く','togglePlan()','primary')+'<p id=rosterStatus role=status>'+(s.locked?'確定済み':s.plan?'保存済み':'勤務表は未作成です')+'</p><div id=dayBody '+(expanded?'':'hidden')+'><details><summary>配置条件・月間日数</summary><p>施設長を除き、毎日4名以上、早番・遅番は各1名以上。前月を含め最大4連勤。</p>'+field('所定勤務日数（有給含む）','target',calendar(m,s.rules).target,'number','min=0 max=31')+btn('日数を保存','targetSave()','',s.locked||!s.exists)+'<p>勤務条件未確認：'+(ps.filter(p=>!ready(p)).map(p=>html(p.name)).join('、')||'なし')+'</p></details><p class=muted>'+(s.previous?'前月末の勤務を引き継ぎます。':'前月の勤務案がありません。前月末の連勤は別途確認してください。')+'</p>'+roster()+'</div></div>')+
+ block(2,'職員別の提出状況','<p>職員名を押すと希望と備考を確認できます。提出日時は日本時間です。無効な職員は保存記録がある場合のみ表示します。</p><div id=viewer></div><div id=detailStaff>'+list+'</div>')+
+ block(3,'職員・PIN設定','<p>登録 '+s.people.length+'人 ／ 有効 '+ps.length+'人 ／ PIN未設定 '+ps.filter(p=>!p.hasPin).length+'人</p><label for=member>職員名</label><select id=member onchange="memberInfo()">'+opt([['','職員を選択'],...s.people.map((p,i)=>[String(i),p.name+(p.inactive?'（無効）':'')])])+'</select><div id=memberInfo></div>'+btn('職員を新規登録','person(-1)')+'<div id=staffForm></div>')+'</div>'
 }
 function memberInfo(){
  let i=val('member'),p=s.people[i]
- $('memberInfo').innerHTML=p?'<p>'+html(p.role)+' ／ '+(demo?'体験用':p.hasPin?'PIN設定済み':'PIN未設定')+'</p>'+btn('職員登録・変更 ／ PIN設定','person('+Number(i)+')'):'' 
+ $('memberInfo').innerHTML=p?'<p>'+html(p.role)+' ／ '+(p.hasPin?'PIN設定済み':'PIN未設定')+'</p><form id=pinForm onsubmit="event.preventDefault();pinSave('+Number(i)+')">'+['新しいPIN（数字4桁）','確認入力'].map((t,k)=>field(t,k?'confirmPin':'newPin','','password','required autocomplete="new-password" inputmode=numeric maxlength=4 pattern="[0-9]{4}"')).join('')+'<button '+(demo?'disabled':'')+'>PINを設定する</button></form>':''
+ if(p)person(+i);else $('staffForm').innerHTML=''
 }
-function showStaff(i){
- let ps=active(s);if(!ps.length)return
+async function pinSave(i){
+ let p=s.people[i],pin=val('newPin')
+ if(!/^\d{4}$/.test(pin)||pin!==val('confirmPin'))return alert('4桁のPINと確認入力を一致させてください。')
+ if(!confirm(p.name+' さんのPINを設定しますか？'))return
+ await act('pin',{id:p.id,pin})
+ let k=s.people.findIndex(x=>x.id===p.id)
+ if(k>=0){$('member').value=String(k);memberInfo();say(p.name+' さんのPINを設定しました')}
+}
+function proxy(){
+ pop('<h2>希望を代理入力</h2><p>'+m+(s.opened?' ／ 受付中':' ／ 受付終了・管理者のみ編集可')+'</p>'+pick('職員名','proxyId',[['','職員を選択'],...active(s).map(p=>[String(s.people.indexOf(p)),p.name])])+btn('現在の希望を開く','openProxy()','primary')+btn('閉じる','dialog.close()','secondary'))
+}
+function openProxy(){
+ if(!val('proxyId'))return alert('職員を選択してください')
+ dialog.close();wishes(+val('proxyId'))
+}
+function showStaff(i,toggle=false){
+ let ps=showing();if(!ps.length)return
+ if(toggle&&$('wish'+i)?.getAttribute('aria-expanded')==='true')return closeViewer()
+ closeViewer()
  viewerIndex=(i+ps.length)%ps.length
- let p=ps[viewerIndex],w=s.wishes[p.id],k=s.people.indexOf(p)
- $('viewer').innerHTML='<div class=controls><select onchange="showStaff(+this.value)">'+opt(ps.map((p,i)=>[String(i),p.name]),String(viewerIndex))+'</select>'+btn('前の職員','showStaff(viewerIndex-1)')+btn('次の職員','showStaff(viewerIndex+1)')+btn('希望を代理入力','wishes('+k+')','go',!s.opened)+btn('閉じる',"closeViewer()")+'</div>'+(w?'<p>月全体の備考　'+html(w.memo||'なし')+'</p>'+w.days.map((d,i)=>d.code||d.note?line((i+1)+'日　'+html(work(d.code)?times[d.code]:d.code),html(d.note)):'').join(''):'<p>未提出</p>')
+ let p=ps[viewerIndex],w=s.wishes[p.id],k=s.people.indexOf(p),c=calendar(m)
+ let row=$('wish'+viewerIndex)
+ row?.after?.($('viewer'));row?.setAttribute?.('aria-expanded','true')
+ let cells=c.days.map(j=>{
+  let d=w?.days[j]||{},x=d.code
+  let t=work(x)?times[x]:({休:'希望休',有:'有給',早:'早番希望',遅:'遅番希望',可:'出勤可能'})[x]||''
+  let col=({休:'rest',有:'paid',E:'am',L:'pm',N:'normal',可:'ym'})[tone(x)]||''
+  return '<td class="'+col+'"><b class="'+(c.off(j)?'sun':c.week(j)===6?'sat':'')+'">'+(j+1)+'</b><strong>'+html(t)+'</strong>'+(d.note?'<span class=note>'+html(d.note)+'</span>':'')+'</td>'
+ })
+ let pad='<td class=pad></td>'
+ cells.unshift(...Array(c.week(0)).fill(pad));while(cells.length%7)cells.push(pad)
+ let grid='<div class=wishScroll><table class=wishCal><thead><tr>'+[...'日月火水木金土'].map(v=>'<th>'+v+'</th>').join('')+'</tr></thead><tbody>'
+ while(cells.length)grid+='<tr>'+cells.splice(0,7).join('')+'</tr>'
+ $('viewer').innerHTML='<div id=wishViewer><label for=detailPerson>希望内容を確認する職員</label><div class=wishNav><select id=detailPerson onchange="showStaff(+this.value)">'+opt(ps.map((p,i)=>[String(i),p.name]),String(viewerIndex))+'</select>'+btn('前の職員','showStaff(viewerIndex-1)')+btn('次の職員','showStaff(viewerIndex+1)')+btn('希望を代理入力','wishes('+k+')','primary',!canProxy()||p.inactive)+btn('閉じる','closeViewer()')+'</div><div id=detailContents><div class=wishTop><strong>'+html(p.name)+'　'+m+'</strong>'+(w?.submitted?'提出済み':w?'下書き（未提出）':'未入力')+'　'+stamp(w?.at)+'</div><p>月全体の備考　'+html(w?.memo||'なし')+'</p>'+grid+'</tbody></table></div></div></div>'
  $('viewer').scrollIntoView?.()
 }
-function closeViewer(){$('viewer').innerHTML=''}
+function closeViewer(){$('viewer').innerHTML='';$('wish'+viewerIndex)?.setAttribute?.('aria-expanded','false')}
+function historyPanel(){
+ let rows=(s.history||[]).slice(0,20)
+ pop('<h2>'+m+'　確定・解除履歴</h2>'+(rows.length?rows.map(r=>line(r.locked?'確定':'解除',stamp(r.at))).join(''):'<p>この月の確定履歴はありません。</p>')+btn('閉じる','dialog.close()'))
+}
+async function reopen(){
+ expanded=true;await refresh();$('schedule').scrollIntoView?.()
+ if(!s.plan)say('保存済みの案はありません')
+}
 function togglePlan(){expanded=!expanded;drawPage();$('schedule').scrollIntoView?.()}
 function move(i){if(busy||dirty&&!confirm('変更を破棄しますか？'))return;dirty=false;tab=i;render();$(anchors[i]).scrollIntoView?.()}
 function targetSave(){let t=val('target');if(t!==''&&Number.isInteger(+t)&&+t>=0&&+t<=calendar(m).days.length)act('rules',{rules:{target:+t}})}
@@ -307,27 +515,30 @@ async function invite(){
 }
 function person(i){
  let p=s.people[i]||{}
- pop('<h2>職員設定</h2>'+field('氏名','name',p.name)+pick('区分','role',roles.map(r=>[r,r]),p.role||'社員')+field('職員番号（後日可）','num',p.number)+field(demo?'体験版ではPIN保存不可':'新しい4桁PIN（変更時のみ）','newPin','','password',demo?'disabled':'inputmode=numeric maxlength=4')+check('inactive','休止中',p.inactive)+
- '<div id=pt>'+pick('パートの空欄','blank',[['','確認待ち'],['可','勤務可'],['不可','勤務不可']],p.blank)+field('月の最低勤務日数','min',p.min,'number')+field('月の上限勤務日数','max',p.max,'number')+'勤務可能時間・実働時間（h）'+all.map(t=>line(check('c'+t,times[t],p.allowed?.includes(t)),'<input aria-label="実働時間" style="width:90px" id=h'+t+' type=number step=.25 min=0 value="'+html(p.hours?.[t])+'">')).join('')+'</div>'+btn('保存','personSave('+i+')','go')+btn('戻る','dialog.close()'))
+ if(i<0){$('member').value='';$('memberInfo').innerHTML=''}
+ $('staffForm').innerHTML='<h3>職員登録・変更</h3>'+field('職員名','name',p.name)+pick('勤務区分','role',roles.map(r=>[r,r]),p.role||'社員')+field('職員番号（後日可）','num',p.number)+pick('利用状態','inactive',[['1','有効'],['0','無効（ログイン停止）']],p.inactive?'0':'1')+
+ '<div id=pt>'+pick('パートの空欄','blank',[['','確認待ち'],['可','勤務可'],['不可','勤務不可']],p.blank)+field('月の最低勤務日数','min',p.min,'number')+field('月の上限勤務日数','max',p.max,'number')+'勤務可能時間・実働時間（h）'+all.map(t=>line(check('c'+t,times[t],p.allowed?.includes(t)),'<input aria-label="実働時間" style="width:90px" id=h'+t+' type=number step=.25 min=0 value="'+html(p.hours?.[t])+'">')).join('')+'</div>'+btn('職員情報を保存','personSave('+i+')','primary')
+ if(i<0)$('staffForm').scrollIntoView?.()
  $('role').onchange=()=>$('pt').hidden=val('role')!=='パート';$('role').onchange()
 }
 function personSave(i){
- let profile={name:val('name').trim(),role:val('role'),number:val('num').trim(),inactive:$('inactive').checked},pin=val('newPin')
- if(!profile.name||pin&&!/^\d{4}$/.test(pin))return alert('氏名と4桁のPINを確認してください')
+ let profile={name:val('name').trim(),role:val('role'),number:val('num').trim(),inactive:val('inactive')==='0'}
+ if(!profile.name)return alert('職員名を確認してください')
  if(part(profile)){
  Object.assign(profile,{min:val('min'),max:val('max'),blank:val('blank'),allowed:all.filter(t=>$('c'+t).checked),hours:Object.fromEntries(all.map(t=>[t,val('h'+t)]))})
  if([profile.min,profile.max].some(n=>!Number.isInteger(+n)||+n<0||+n>31)||profile.max!==''&&+profile.min>+profile.max||Object.values(profile.hours).some(h=>+h<0||+h>9))return alert('勤務条件を確認してください')
  }
- act('person',{id:s.people[i]?.id,profile,pin})
+ act('person',{id:s.people[i]?.id,profile})
 }
 
 function stale(){return s.plan&&(s.plan.version!==s.version||s.plan.source!==JSON.stringify(s.wishes)||JSON.stringify(s.plan.rules)!==JSON.stringify(s.rules))}
 function roster(){
  let p=s.plan,c=calendar(m,s.rules),out='<h2>日勤勤務表</h2><p>毎日4人以上・7:30出勤と19:00終了が各1人以上。施設長は全ての配置人数から除外します。</p>'
- out+='<div class=bar>'+btn(p?'再作成':'提出済みの希望でシフト作成','generate()','go',s.locked||!s.exists||!active(s).some(x=>s.wishes[x.id]?.submitted))+ (p?btn('Excel出力','excel()')+btn(s.locked?'確定解除':'勤務表を確定','lockPlan()','',!s.locked&&stale()):'')+'</div>'
+ out+='<div id=rosterPanel class=actions>'+btn('提出済みの希望でシフト作成','generate()','primary',s.locked||!s.exists||!active(s).some(x=>s.wishes[x.id]?.submitted))+(p?btn(s.locked?'確定を解除する':'勤務表を確定する','lockPlan()','',!s.locked&&stale()):'')+btn('保存済みの案を開く','reopen()','secondary')+btn('確定・解除履歴','historyPanel()','secondary')+'</div>'
+ if(p)out+='<div class=actions><h3 id=planTitle>'+m+'　'+(s.locked?'確定済み':'日勤案')+'</h3>'+btn('Excel出力','excel()','primary',!s.locked&&stale())+'</div>'
  if(!p)return box(out+'<p>提出済みの希望から仮案を作成します。条件未確認のパートは除外します。</p>')
  let {rows,people}=p,warn=audit(s,m,rows,people)
- if(stale())out+='<div class="hint warn">条件または提出内容が変更されました。保存案は閲覧のみです。</div>'
+ if(stale()&&!s.locked)out+='<div class="hint warn">条件または提出内容が変更されました。保存案は閲覧のみです。</div>'
  out+='<details class="hint '+(warn.length?'warn':'')+'"><summary>要確認 '+warn.length+'件</summary>'+warn.map(html).join('<br>')+'</details><p>早番・遅番は色分けしています。勤務欄を押すと修正でき、反映時に保存します。</p>'
  let scroll='<div class=scroll id=sheet><table class=sheet><thead><tr><th>職員</th>'+c.days.map(i=>'<th class="'+(c.off(i)?'red':'')+'">'+(i+1)+' '+dayName(c,i)+'</th>').join('')+'</tr></thead><tbody>'
  people.forEach((p,k)=>scroll+='<tr><td>'+html(p.name)+'</td>'+rows[p.id].map((t,i)=>'<td>'+btn(times[t]?.split('-')[0]||t,'adjust('+k+','+i+')',cls(t),s.locked||stale())+'</td>').join('')+'</tr>')
@@ -354,6 +565,10 @@ async function boot(){
  home()
  let r=localStorage.getItem(local('refresh'))
  if(r){app.inert=true;try{remember(await http('/auth/v1/token?grant_type=refresh_token',{refresh_token:r}));await refresh()}catch{session=null;localStorage.removeItem(local('refresh'));home();say('ログインし直してください')} finally{app.inert=false}}
+}
+function leaveProxy(){
+ if(dirty&&!confirm('未保存の入力を破棄しますか？'))return
+ dirty=false;dialog.close()
 }
 const enc=new TextEncoder();const crcTable=Array.from({length:256},(_,n)=>{for(let j=0;j<8;j++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});function crc(a){let n=0xffffffff;for(let x of a)n=crcTable[(n^x)&255]^(n>>>8);return (n^0xffffffff)>>>0}
 function zip(files){let out=[],cd=[],pos=0,cs=0;function head(n){let a=new Uint8Array(n),v=new DataView(a.buffer);return [a,(o,x)=>v.setUint16(o,x,true),(o,x)=>v.setUint32(o,x,true)]}for(let [name,data] of files){let nm=enc.encode(name),c=crc(data),[h,w,d]=head(30);d(0,0x04034b50);w(4,20);w(6,2048);d(14,c);d(18,data.length);d(22,data.length);w(26,nm.length);out.push(h,nm,data);let [g,x,y]=head(46);y(0,0x02014b50);x(4,20);x(6,20);x(8,2048);y(16,c);y(20,data.length);y(24,data.length);x(28,nm.length);y(42,pos);cd.push(g,nm);cs+=46+nm.length;pos+=30+nm.length+data.length}let [e,w,d]=head(22);d(0,0x06054b50);w(8,files.size);w(10,files.size);d(12,cs);d(16,pos);return new Blob([...out,...cd,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
