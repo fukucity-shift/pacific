@@ -1,0 +1,387 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>パシフィック｜日勤管理者</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f6f7;color:#173447;font:15px/1.65 system-ui,sans-serif}main,header{max-width:1260px;margin:auto;padding:18px}header{display:flex;justify-content:space-between;align-items:center}header b{font-size:19px}small,label{font-size:13px;color:#486576}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(22px,4vw,30px)}h2{font-size:20px}section,dialog{border:1px solid #d7e4e8;background:white;border-radius:17px;padding:clamp(13px,3vw,25px);margin-bottom:15px;box-shadow:0 4px 14px #21485a08}dialog{width:min(94%,540px);margin:auto;color:inherit}dialog::backdrop{background:#102a3bb0}button,input,select,textarea{font:inherit;color:inherit;border-radius:9px;border:1px solid #bdd1d9;background:white;padding:9px;max-width:100%}button,summary{cursor:pointer;font-weight:650}button:hover{box-shadow:0 0 0 2px #59b7b8}button:disabled{opacity:.52;cursor:default}button.go,.on{background:#006c69;color:white;border-color:#006c69}nav,.bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0}nav{display:grid;grid-template-columns:repeat(4,1fr);margin-bottom:18px}nav button{padding:13px 3px}label{display:block;margin:9px 0}input:not([type=checkbox]),textarea,label select{width:100%;display:block;font-size:16px}input[type=checkbox]{accent-color:teal;width:18px;height:18px;vertical-align:middle}.hero{background:#10394b;color:white;border:0}.hero small{color:#c6eae6}.hero strong{font-size:32px}.tag,.hint{border-radius:8px;background:#dff4ee;color:#095a53;padding:5px 10px}.hint{padding:12px;margin:10px 0}.warn{color:#913a1c;background:#fff0dc}.scroll{overflow:auto;max-height:62vh}table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap}th,td{border-bottom:1px solid #dfebef;text-align:center;padding:7px 5px;background:white}th{position:sticky;top:0;z-index:2;background:#e9f1f4}td:first-child,th:first-child{position:sticky;left:0;font-weight:650;text-align:left;z-index:1}th:first-child{z-index:3}.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.grid button{padding:6px 0;min-height:62px;font-size:14px}.grid span{display:block;font-size:12px}.e{background:#fff0c9;color:#774400}.l{background:#e7e6ff;color:#433988}.rest{background:#ffe7e9;color:#94354b}.red{color:#b43b46}.box{max-width:560px;margin:auto}.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:11px 0;border-bottom:1px solid #dfeaec}details{padding:10px 0}.sheet button{padding:5px;min-width:60px;font-size:13px}.sheet td{padding:3px}.sheet button:disabled{opacity:1;border:none}.status{padding:8px 16px;background:#ddf3ee;font-weight:600;text-align:center}.muted{color:#627a86}#msg{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#15364a;color:white;padding:12px;border-radius:10px;z-index:9;max-width:94%;width:max-content}#msg:empty{display:none}progress{width:100%;accent-color:#42cdb3}@media(max-width:640px){main,header{padding:10px}nav{grid-template-columns:1fr 1fr}header b{font-size:16px}.grid{gap:3px}.grid button{font-size:13px}.line{gap:4px}body{font-size:14px}}
+.login{margin-top:4vh;max-width:460px}.login button.go{width:100%;margin:10px 0;padding:13px}.login input,.login select{padding:12px;margin-top:4px}.login label{margin:15px 0}.login h1{font-size:24px}.login p{color:#496574}.login section{border-top:5px solid #153f62}/* Shared signed-in administration screens */
+body:has(.workspace:not([hidden])){background:#edf2f5;color:#183047;font:16px/1.55 system-ui,sans-serif}
+body main:has(.workspace:not([hidden])){max-width:1600px;padding:16px;margin:auto}
+main:has(.workspace:not([hidden]))>header{margin:0;padding:18px 22px;border-radius:14px 14px 0 0}
+main:has(.workspace:not([hidden]))>header h1{font-size:24px;margin:3px 0 0}
+main:has(.workspace:not([hidden]))>:is(#message,#feedback):not(:empty){position:sticky;top:0;z-index:8;margin:0;padding:10px 20px;border-radius:0;background:#dff3ed;color:#13594a;overflow-wrap:anywhere}
+main:has(.workspace:not([hidden]))>:is(#message,#feedback).err{background:#ffebe8;color:#912817}
+#dashboard.workspace,#panel.workspace{padding:0;background:transparent;border:0;margin:0;min-width:0}
+.workspace .jump,.workspace .block{padding:20px;background:white;border:1px solid #d3e0e7;border-radius:12px;margin:0 0 14px;scroll-margin:76px}
+.workspace .jump,.workspace .controls,.workspace .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.workspace .jump{border-radius:0 0 14px 14px;padding:10px 16px;gap:6px}
+.workspace .jump a{padding:9px 14px;border-radius:8px;color:#17455f;text-decoration:none;font-weight:650}
+.workspace .jump a:hover,.workspace .jump a:focus-visible{background:#e1f2ef;color:#10594f}
+.workspace #logout{margin:0 0 0 auto;float:none}
+.workspace .block>h2,#dashboard .block>h2{font-size:20px;line-height:1.4;margin:0 0 14px;border-left:4px solid #138075;padding-left:10px}
+.workspace h3,#dashboard h3{font-size:18px;margin:14px 0 8px}
+.workspace p{margin:10px 0;overflow-wrap:anywhere}
+.workspace .controls label{margin:0}
+.workspace .controls :is(#detailMonth,#month){max-width:230px;min-height:44px;padding:9px 12px;margin:0}
+.workspace :is(input,select):not(table *,#limits *,#dutyOptions *){max-width:min(100%,640px);font-size:16px;border:1px solid #afc2cf;border-radius:8px;padding:10px}
+.workspace button,.workspace #proxyOpen{font:600 16px/1.4 system-ui,sans-serif;border:1px solid #a7bdca;background:white;color:#18465c;border-radius:8px;padding:10px 15px;min-height:44px;margin:6px 0;cursor:pointer}
+.workspace :is(button.primary,#proxyOpen,#makePlan,#dayPrint,#staffForm button,#pinForm button,#retryRoster){background:#116b62;color:white;border-color:#116b62}
+.workspace button:disabled{opacity:.55;cursor:default}
+.workspace button:enabled:hover{filter:brightness(.94)}
+.workspace :focus-visible{outline:3px solid #268998;outline-offset:2px}
+.workspace .controls button,.workspace .controls #proxyOpen,.workspace .actions button{margin:0}
+.workspace #status,.workspace #detailSummary{color:#234c64;background:#edf5f9;padding:12px;border-radius:8px;margin:14px 0 8px}
+.workspace details{margin:8px 0;border-top:1px solid #dbe6ec}
+.workspace summary{font-weight:600;color:#194760;padding:10px 0;cursor:pointer}
+.workspace #planner{background:#f4f8fa;border:1px solid #d2e3e8;border-radius:10px;padding:14px;margin-top:12px}
+.workspace #rosterPanel{justify-content:flex-start;gap:8px;background:white}
+.workspace .actions{margin:12px 0}
+.workspace .actions #planTitle{margin:0 auto 0 0}
+.workspace table{font-size:16px}
+.workspace .planGrid{max-height:70vh;border:1px solid #c7d6de}
+.workspace .planGrid th{color:white;background:#183e54}
+.workspace .planGrid select{font-size:16px}
+.workspace .planGrid select[aria-label*="早番"]:not(.unfilled){background:#dff4ef}
+.workspace .planGrid select[aria-label*="遅番"]:not(.unfilled){background:#fff0d6}
+.workspace .scroller{overflow:auto}
+@media(max-width:700px){
+ body main:has(.workspace:not([hidden])){padding:8px}
+ .workspace .jump,.workspace .block,.workspace #planner{padding:10px}
+ .workspace .jump a{padding:8px;font-size:14px}
+ .workspace .controls :is(#month,#detailMonth){max-width:none;flex:1 1 65%;min-width:0}
+ .workspace .controls button,.workspace .controls #proxyOpen{flex:1}
+ .workspace .controls button,.workspace .controls #proxyOpen,.workspace .actions button{padding:9px;font-size:15px}
+ .workspace #rosterPanel>div{min-width:0!important;flex-basis:100%!important}
+ .workspace #limits label{flex-wrap:wrap}
+}
+.workspace .copyBox{background:white;border:1px solid #c7d6de;border-radius:10px;padding:14px;margin:12px 0}
+#dashboard .copyBox h3{margin:0}
+.workspace .copyBox #template{flex:1 1 270px;min-width:0;max-width:520px}
+.workspace .copyBox .actions{margin:8px 0 0}
+#autoExportStatus:empty{display:none}
+
+main{max-width:1600px}main>header{display:block;background:#173c55;color:white;border-radius:14px;max-width:none;padding:20px}header small{color:white}.jump{display:flex}#account{margin-left:auto}.workspace button.go{background:#116b62;color:white}.workspace .sheet button{font-size:13px;padding:4px;min-width:58px;margin:0}.workspace button.e{background:#dff4ef}.workspace button.l{background:#fff0d6}.workspace button.rest{background:#ffe0e0}.workspace .sheet button:disabled{opacity:1}.workspace section{box-shadow:none}.controls input[type=month]{width:auto}.workspace .line{padding:6px 0}#banner{font-size:12px;color:#576978;background:none}.workspace .controls select{width:auto}.login{margin:16px auto}.workspace .jump{display:flex;grid-template-columns:none}.workspace .controls .go{color:white;background:#116b62}.workspace .cal button{min-height:58px;padding:1px;font-size:14px}.workspace .choices button{padding:6px}.workspace .choices button[aria-pressed=true]{outline:3px solid #176c80}.workspace .cal button.selected{outline:2px solid #176c80}.workspace .cal button[data-value=休]{background:#ffe0e0}.workspace .cal button[data-value=有]{background:#fff0bb}.workspace :is(.cal,.choices) button[data-value=E]{background:#dff4ef}.workspace :is(.cal,.choices) button[data-value=L]{background:#fff0d6}.cal,.choices{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}.choices{grid-template-columns:1fr 1fr}.cal small{white-space:pre-line}.cal small,.cal b,.choices span{display:block}.demo{background:#fff4d7;padding:10px}.workspace #viewer{scroll-margin-top:20px}.workspace .actions{display:grid}.workspace .sheet td{padding:3px}
+</style><body><main><div id=banner></div><header><small>パシフィック　／　管理者専用</small><h1>日勤シフト管理</h1></header><div id=accountTop></div><div id=app></div></main><div role=status id=msg></div><dialog id=modal></dialog><script>
+"use strict";
+const times=['7:30-16:30','8:00-17:00','8:30-17:30','9:00-18:00','9:30-18:30','10:00-19:00','7:30-13:00','8:00-13:30','13:00-18:30','13:30-19:00']
+const full=['0','1','2','3','4','5'], all=times.map((_,i)=>String(i))
+const holidays={2026:'0101 0112 0211 0223 0320 0429 0503 0504 0505 0506 0720 0811 0921 0922 0923 1012 1103 1123',2027:'0101 0111 0211 0223 0321 0322 0429 0503 0504 0505 0719 0811 0920 0923 1011 1103 1123'}
+const work=x=>all.includes(x),early=x=>['0','6'].includes(x),late=x=>['5','9'].includes(x)
+const part=p=>p.role==='パート',counted=p=>p.role!=='施設長', active=s=>s.people.filter(p=>!p.inactive)
+const allowed=p=>part(p)?p.allowed||[]:full
+const ready=p=>!part(p)||!!(p.allowed?.length&&p.blank&&p.max!==''&&p.max!=null&&p.min!==''&&p.min!=null&&+p.max>=+p.min)
+function calendar(m,r={}){
+ let [y,k]=m.split('-').map(Number),days=Array.from({length:new Date(y,k,0).getDate()},(_,i)=>i)
+ let week=i=>new Date(y,k-1,i+1).getDay()
+ let off=i=>[0,6].includes(week(i))||!!holidays[y]?.split(' ').includes(m.slice(5)+String(i+1).padStart(2,'0'))
+ return {days,week,off,target:r.target??(holidays[y]?days.filter(i=>!off(i)).length:null)}
+}
+function options(p,x){
+ if(['休','有'].includes(x)||(!x&&part(p)&&p.blank!=='可'))return []
+ return allowed(p).filter(t=>x==='早'?early(t):x==='遅'?late(t):work(x)?t===x:true)
+}
+function streak(row,prev,i){
+ let a=(prev||[]).slice(-4).concat(row.slice(0,i+1)),n=0
+ while(work(a.pop()))n++
+ return n
+}
+function totals(row,p){
+ let n=row.filter(work).length,paid=row.filter(t=>t==='有').length
+ let h=part(p)?(row.some(t=>work(t)&&!p.hours?.[t])?null:row.reduce((v,t)=>v+(work(t)?Number(p.hours[t]):0),0)):n*8
+ return {n,paid,h,e:row.filter(early).length,l:row.filter(late).length}
+}
+function coverage(rows,people,i){
+ let a=people.filter(counted).map(p=>rows[p.id]?.[i])
+ return [a.filter(work).length,a.filter(early).length,a.filter(late).length]
+}
+function audit(s,m,rows,people){
+ const {days,target}=calendar(m,s.rules),warn=[]
+ for(let i of days){
+  const [n,e,l]=coverage(rows,people,i)
+  let msg=[n<4?'あと'+(4-n)+'名':'',!e?'早番なし':'',!l?'遅番なし':''].filter(Boolean)
+  if(msg.length)warn.push((i+1)+'日 '+msg.join('・'))
+ }
+ if(target==null)warn.push('所定日数を設定してください')
+ for(let p of people){
+  let id=p.id,w=s.wishes[id],row=rows[id]||[],{n,paid}=totals(row,p),note=x=>warn.push(p.name+'　'+x)
+  if(!w?.submitted)note('未提出')
+  if(!ready(p))note('勤務条件未確認')
+  if(!s.previous?.[id])note('前月末未確認')
+  if(!part(p)&&target!=null&&n+paid!==target)note('有給込 '+(n+paid)+' / '+target+'日')
+  if(part(p)&&ready(p)&&(n<+p.min||n>+p.max))note('勤務日数が範囲外')
+  for(let i of days){
+   let x=w?.submitted?w.days[i]?.code:'',t=row[i]
+   if(streak(row,s.previous?.[id],i)>4)note((i+1)+'日 連勤超過')
+   if((['有','休'].includes(x)&&x!==t)||(work(t)&&!options(p,x).includes(t)))note((i+1)+'日 希望・条件と不一致')
+   else if((work(x)||['早','遅'].includes(x))&&!work(t))note((i+1)+'日 勤務希望未配置')
+  }
+ }
+ return warn
+}
+function make(s,m){
+ const people=active(s),{days,target}=calendar(m,s.rules)
+ if(target==null)throw Error('詳細設定で所定日数を入力してください')
+ let best=Infinity,rows
+ for(let trial=0;trial<90;trial++){
+  let table={},score=0
+  for(let p of people)table[p.id]=days.map(i=>{let w=s.wishes[p.id],x=w?.submitted?w.days[i]?.code:'';return ['休','有'].includes(x)?x:'公'})
+  const order=people.filter(p=>ready(p)&&s.wishes[p.id]?.submitted).map(p=>[p,Math.random()+(part(p)?0:2)]).sort((a,b)=>a[1]-b[1])
+  for(let [p] of order){
+   let row=table[p.id],pref=s.wishes[p.id].days,limit=part(p)?+p.max:target-row.filter(x=>x==='有').length
+   let used=all.map(()=>0),prev=s.previous?.[p.id],n=0
+   let choices=days.map(i=>{
+    let [k,e,l]=coverage(table,people,i),x=pref[i].code
+    return {i,ts:options(p,x),e,l,value:(counted(p)?Math.max(0,4-k)*4+(!e||!l?3:0):0)+(x?4:0)+Math.random()*6}
+   }).filter(c=>c.ts.length).sort((a,b)=>b.value-a.value)
+   for(let {i,ts,e,l} of choices){
+    if(n>=limit)break
+    let weight=t=>(counted(p)&&((early(t)&&!e)||(late(t)&&!l))?16:0)-used[t]*2+Math.random()
+    let t=ts.map(x=>[x,weight(x)]).sort((a,b)=>b[1]-a[1])[0][0]
+    row[i]=t
+    if(days.slice(i,i+5).some(j=>streak(row,prev,j)>4)){row[i]='公';continue}
+    used[t]++;n++
+   }
+   score+=Math.abs(n-limit)*100
+  }
+  // Rebalance flexible shifts across the month after attendance has been selected.
+  let loads={}
+  for(let p of people)loads[p.id]=all.map(()=>0)
+  for(let i of days){
+   let flex=people.filter(p=>work(table[p.id][i])&&!part(p)&&['','可'].includes(s.wishes[p.id].days[i].code))
+   for(let p of flex)table[p.id][i]='公'
+   for(let p of people){let t=table[p.id][i];if(work(t))loads[p.id][t]++}
+   for(let t of ['0','5']){
+    if(coverage(table,people,i)[t==='0'?1:2])continue
+    let p=flex.filter(counted).sort((a,b)=>loads[a.id][t]-loads[b.id][t])[0]
+    if(p){table[p.id][i]=t;loads[p.id][t]++;flex.splice(flex.indexOf(p),1)}
+   }
+   for(let p of flex){
+    let t=['1','2','3','4'].sort((a,b)=>loads[p.id][a]-loads[p.id][b])[0]
+    table[p.id][i]=t;loads[p.id][t]++
+   }
+   let [n,e,l]=coverage(table,people,i)
+   score+=1000*(Math.max(0,4-n)+(!e?1:0)+(!l?1:0))
+  }
+  for(let p of people.filter(p=>!part(p)&&counted(p)))score+=loads[p.id][0]**2+loads[p.id][5]**2
+  if(score<best){best=score;rows=table}
+ }
+ return {rows,people,version:s.version,source:JSON.stringify(s.wishes),rules:s.rules}
+}
+const $=id=>document.getElementById(id),val=id=>$(id).value,html=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+const roles=['施設長','施設長代理','社員','パート']
+const opt=(a,v)=>a.map(([x,t])=>'<option value="'+html(x)+'" '+(x===v?'selected':'')+'>'+html(t)+'</option>').join('')
+const btn=(text,fn,cl='',disabled=false)=>'<button class="'+cl+'" '+(disabled?'disabled':'')+' onclick="'+fn+'">'+html(text)+'</button>'
+const field=(name,id,value='',type='text',extra='')=>'<label>'+name+'<input id="'+id+'" type="'+type+'" value="'+html(value)+'" '+extra+'></label>'
+const pick=(name,id,arr,v)=>'<label>'+name+'<select id="'+id+'">'+opt(arr,v)+'</select></label>'
+const check=(id,name,v)=>'<label><input id="'+id+'" type=checkbox '+(v?'checked':'')+'> '+name+'</label>'
+const box=x=>'<section>'+x+'</section>',line=(a,b)=>'<div class=line><div>'+a+'</div><div>'+b+'</div></div>'
+const url='https://dkqlemdzhoyacgigjwry.supabase.co',apiKey='sb_publishable_bV1inpiv7-64h6Ji3g1mdg_sa7yLz8V'
+let m=new Date(Date.now()+32400000);m=new Date(Date.UTC(m.getUTCFullYear(),m.getUTCMonth()+1,1)).toISOString().slice(0,7)
+let s,tab=0,demo=false,token='',focusId,edit,dirty=false,busy=false,timer
+const app=$('app'),dialog=$('modal')
+function say(t){$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',5500)}
+function pop(t){dialog.innerHTML=t;dialog.showModal()}
+window.onunhandledrejection=e=>{alert(e.reason.message||'通信に失敗しました')}
+window.onbeforeunload=e=>{if(dirty||busy)e.returnValue=true}
+async function http(path,body,auth){
+ let r=await fetch(url+path,{method:'POST',headers:{apikey:apiKey,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+auth}:{})},body:JSON.stringify(body)})
+ let j=await r.json();if(!r.ok||j?.error)throw Error(j?.message||j?.error_description||j?.error||'接続できません');return j
+}
+async function refresh(next=m){
+ if(busy)return
+ if(dirty&&!confirm('未保存の入力を破棄しますか？')){document.querySelector('input[type=month]').value=m;return}
+ let old=m;m=next;busy=true;app.inert=true
+ try{
+ s=await readMonth()
+ s.wishes??={};s.rules??={};dirty=false;render()
+ }catch(e){m=old;let el=document.querySelector('input[type=month]');if(el)el.value=m;throw e}finally{busy=false;app.inert=false}
+}
+async function readMonth(){return rpc('read')}
+async function act(a,b={}){
+ if(busy)return
+ app.inert=true;dialog.inert=true;busy=true
+ try{
+ await rpc(a,b)
+ dirty=false;dialog.close();busy=false;await refresh();say(a==='save'?'勤務表を保存しました':'更新しました')
+ }finally{busy=false;app.inert=false;dialog.inert=false}
+}
+function render(){
+ app.innerHTML='<div id="body"></div>'
+ drawPage()
+}
+const monthBox=()=>'<label for="month">対象月</label><input type="month" id="month" value="'+m+'" onchange="if(this.value)refresh(this.value)">'
+const logoutBtn=()=>btn(demo?'体験をリセット':'ログアウト','exitApp()')
+const dayName=(c,i)=>'日月火水木金土'[c.week(i)]
+const cls=t=>early(t)||t==='早'?'e':late(t)||t==='遅'?'l':['休','有'].includes(t)?'rest':''
+const tone=x=>early(x)||x==='早'?'E':late(x)||x==='遅'?'L':work(x)?'N':x
+let choice='休',day=0
+function wishes(i){
+ let p=s.people[i],w=s.wishes[p.id],c=calendar(m);focusId=p.id
+ edit=structuredClone(w||{days:c.days.map(()=>({code:'',note:''})),memo:''})
+ choice='休';day=0
+ $('body').innerHTML='<div class=box>'+box('<div class=row><h2>'+html(p.name)+'</h2>'+(staff?logoutBtn():btn('一覧に戻る','move(2)'))+'</div>'+(staff?monthBox():'<p>代理入力　'+m+'</p>')+'<p>提出期限：なし ／ '+(s.opened?'受付中':'受付停止')+'</p><p>空欄＝'+(part(p)?p.blank?'出勤'+p.blank:'確認待ち':'所定勤務日数の範囲内で出勤可能')+'</p><p class=status id=state>'+(w?.submitted?'提出済み':w?'下書き':'未提出')+'</p>')+
+ box('<h2>希望を入力</h2><p class=demo><strong>勤務希望について</strong><br>必要な人数や他の職員の希望との兼ね合いで、ご希望どおりに勤務できない場合があります。あらかじめご了承ください。</p><p><small>希望区分を選んでから日付を押します。同じ希望区分の日付をもう一度押すと空欄に戻ります。</small></p><div id=choices></div><div id=cal class=cal></div><p id=counts></p><label id=noteLabel for=note>日付別備考</label><input id=note maxlength=150 placeholder="選択した日付の備考"><label for=memo>月全体の備考</label><textarea id=memo maxlength=400 placeholder="今月の連絡事項">'+html(edit.memo)+'</textarea><p><small>備考だけ変更するときは「備考のみ」を選んで日付を押してください。</small></p><div class=actions>'+btn('下書き保存（未提出）','submitWish(false)','',!s.opened)+btn(w?.submitted?'修正して提出':'提出する','submitWish(true)','primary',!s.opened)+btn('最新情報を読み込む',staff?'refresh()':'move(2)')+'</div>')+'</div>'
+ $('note').disabled=$('memo').disabled=!s.opened
+ $('memo').oninput=()=>{changed();edit.memo=val('memo')}
+ $('note').oninput=()=>{changed();edit.days[day].note=val('note');calendarDraw()}
+ let basic=part(p)?[['早','午前希'],['遅','午後希'],['可','出勤可能']]:[['早','午前希','7:30～16:30'],['遅','午後希','10:00～19:00'],['3','通常希','9:00～18:00']]
+ basic.push(['休','◎ 希望休'],['有','有給'])
+ let extra=[...allowed(p).filter(t=>part(p)||['1','2','4'].includes(t)).map(t=>[t,times[t]]),...(!part(p)?[['可','出勤可能']]:[]),['備','備考のみ']]
+ let buttons=menu=>'<div class=choices>'+menu.map(([t,label,h])=>'<button data-value="'+tone(t)+'" data-code="'+t+'" aria-pressed="'+(t===choice)+'" onclick="choose(this.dataset.code)">'+label+(h?'<span>'+h+'</span>':'')+'</button>').join('')+'</div>'
+ $('choices').innerHTML=buttons(basic)+'<details><summary>その他の時間指定・備考のみ</summary>'+buttons(extra)+'</details><small id=chosen>選択中　希望休</small>'
+
+ draw()
+}
+function changed(){dirty=true;$('state').textContent='変更あり（未保存）'}
+function choose(t){choice=t;$('chosen').textContent='選択中　'+(work(t)?times[t]:({'休':'希望休','有':'有給','早':'午前希','遅':'午後希','可':'出勤可能','備':'備考のみ'})[t]);for(let b of $('choices').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.code===t))}
+function dateEdit(i){
+ day=i
+ if(s.opened&&choice!=='備'){let d=edit.days[i];d.code=d.code===choice?'':choice;changed()}
+ draw()
+}
+function draw(){
+ $('noteLabel').textContent=(day+1)+'日の日付別備考'
+ $('note').value=edit.days[day].note||''
+ calendarDraw()
+}
+function calendarDraw(){
+ let c=calendar(m)
+ $('cal').innerHTML=[...'日月火水木金土'].map((x,i)=>'<div class="weekday '+(i===0?'sun':i===6?'sat':'')+'">'+x+'</div>').join('')+'<div></div>'.repeat(c.week(0))+edit.days.map(({code,note},i)=>'<button class="'+(i===day?'selected':'')+'" data-value="'+tone(code)+'" onclick="dateEdit('+i+')"><b class="'+(c.week(i)===6?'sat':c.off(i)?'sun':'')+'">'+(i+1)+(note?'●':'')+'</b><small>'+html(work(code)?times[code].replace('-','\n'):code)+'</small></button>').join('')
+ $('counts').textContent=['休','有','早','遅','可'].map((x,i)=>['希望休','有給','早番','遅番','出勤可'][i]+' '+edit.days.filter(d=>tone(d.code)===tone(x)).length).join(' ／ ')
+}
+function submitWish(submitted){if(!submitted&&edit.submitted&&!confirm('提出を取り下げ下書きに戻しますか？'))return;act('wish',{id:focusId,wish:{...edit,submitted}})}
+
+function landing(title,content){
+ $('accountTop').innerHTML=''
+ app.innerHTML='<div class="box login">'+box('<h1>'+title+'</h1>'+content)+'</div>'
+}
+
+const staff=false,tabs=['受付状況','シフト作成','提出状況','職員・PIN設定'],local=k=>'pacific:day:v1:'+k
+let session
+function remember(j){session=j;if($('keep')?.checked||localStorage.getItem(local('refresh')))localStorage.setItem(local('refresh'),j.refresh_token)}
+async function rpc(a,b={}){
+ if(session&&session.expires_at<Date.now()/1000+45)remember(await http('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token}))
+ return http('/rest/v1/rpc/pacific_day',{a,b:{month:m,token,rev:s?.rev??0,version:s?.version??0,...b}},session?.access_token)
+}
+function home(){
+ landing('管理者ログイン',field('メールアドレス','mail',localStorage.getItem(local('mail'))||'','email')+field('アプリ用パスワード','pass','','password')+check('rem','メールアドレスを記憶',!!localStorage.getItem(local('mail')))+check('keep','この端末でログインを維持（共用端末ではオフ）',false)+btn('ログイン','login()','go'))
+}
+async function login(){
+ let email=val('mail').trim()
+ if($('rem').checked)localStorage.setItem(local('mail'),email);else localStorage.removeItem(local('mail'))
+ remember(await http('/auth/v1/token?grant_type=password',{email,password:val('pass')}));await refresh()
+}
+async function exitApp(){
+ if(busy||dirty&&!confirm('未保存の変更を破棄しますか？'))return
+ if(!demo){localStorage.removeItem(local('refresh'));if(session)await fetch(url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:apiKey,Authorization:'Bearer '+session.access_token}})}
+ dirty=false;location.reload()
+}
+let expanded=false,viewerIndex=0
+const anchors=['reception','schedule','requests','members']
+function drawPage(){
+ let ps=active(s),n=ps.filter(p=>s.wishes[p.id]?.submitted).length
+ let block=(i,title,body)=>'<section class=block id="'+anchors[i]+'"><h2>'+title+'</h2>'+body+'</section>'
+ let sel=ps.map(p=>[String(s.people.indexOf(p)),p.name])
+ $('body').innerHTML='<div class=workspace id=dashboard><nav class=jump>'+tabs.map((x,i)=>'<a href="#'+anchors[i]+'">'+x+'</a>').join('')+'<span id=account>'+logoutBtn()+'</span></nav>'+
+ block(0,'受付状況','<div class=controls>'+monthBox()+btn('希望を代理入力','move(2);showStaff(0)','go',!ps.length)+btn('再読み込み','refresh()')+'</div><p id=detailSummary>'+m+'　'+(s.locked?'確定済み':s.opened?'受付中':'受付停止')+'　提出済み '+n+' / '+ps.length+'人　未提出 '+(ps.length-n)+'人</p>'+btn(s.opened?'受付を締め切る':s.exists?'受付を再開':'受付を開始',s.opened?"act('close')":"act('open')",'go',s.locked)+'<details><summary>受付設定・案内リンク</summary><p>毎月1日に翌月分を自動で開始します。自動締切はありません。</p>'+btn('案内キーを再発行','invite()','',demo)+'</details>')+
+ block(1,'シフト作成','<p>上で選んだ月の提出済み希望を使います。作成・修正した勤務表は自動保存されます。</p><div id=planner>'+btn(expanded?'配置条件・日勤案を閉じる':'配置条件・日勤案を開く','togglePlan()','go')+'<p>'+(s.locked?'確定済み':s.plan?'保存済み':'勤務表は未作成です')+'</p><div id=dayBody '+(expanded?'':'hidden')+'><details><summary>配置条件・月間日数</summary><p>施設長を除き、毎日4名以上、早番・遅番は各1名以上。前月を含め最大4連勤。</p>'+field('所定勤務日数（有給含む）','target',calendar(m,s.rules).target,'number','min=0 max=31')+btn('日数を保存','targetSave()','',s.locked||!s.exists)+'<p>勤務条件未確認：'+(ps.filter(p=>!ready(p)).map(p=>html(p.name)).join('、')||'なし')+'</p></details>'+roster()+'</div></div>')+
+ block(2,'職員別の提出状況','<p>職員名を押すと希望と備考を確認できます。</p><div id=viewer></div>'+ps.map((p,i)=>{let w=s.wishes[p.id];return line(btn(p.name,'showStaff('+i+')'),(w?.submitted?'提出済み':w?'下書き':'未提出')+(w?.proxy?'　代理':'')+(w?.at?'　'+html(new Date(w.at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})):''))}).join(''))+
+ block(3,'職員・PIN設定','<p>登録 '+s.people.length+'人 ／ 有効 '+ps.length+'人</p><label for=member>職員名</label><div class=controls><select id=member onchange="memberInfo()">'+opt([['','職員を選択'],...s.people.map((p,i)=>[String(i),p.name+(p.inactive?'（休止中）':'')])])+'</select>'+btn('職員を新規登録','person(-1)','go')+'</div><div id=memberInfo></div>')+'</div>'
+}
+function memberInfo(){
+ let i=val('member'),p=s.people[i]
+ $('memberInfo').innerHTML=p?'<p>'+html(p.role)+' ／ '+(demo?'体験用':p.hasPin?'PIN設定済み':'PIN未設定')+'</p>'+btn('職員登録・変更 ／ PIN設定','person('+Number(i)+')'):'' 
+}
+function showStaff(i){
+ let ps=active(s);if(!ps.length)return
+ viewerIndex=(i+ps.length)%ps.length
+ let p=ps[viewerIndex],w=s.wishes[p.id],k=s.people.indexOf(p)
+ $('viewer').innerHTML='<div class=controls><select onchange="showStaff(+this.value)">'+opt(ps.map((p,i)=>[String(i),p.name]),String(viewerIndex))+'</select>'+btn('前の職員','showStaff(viewerIndex-1)')+btn('次の職員','showStaff(viewerIndex+1)')+btn('希望を代理入力','wishes('+k+')','go',!s.opened)+btn('閉じる',"closeViewer()")+'</div>'+(w?'<p>月全体の備考　'+html(w.memo||'なし')+'</p>'+w.days.map((d,i)=>d.code||d.note?line((i+1)+'日　'+html(work(d.code)?times[d.code]:d.code),html(d.note)):'').join(''):'<p>未提出</p>')
+ $('viewer').scrollIntoView?.()
+}
+function closeViewer(){$('viewer').innerHTML=''}
+function togglePlan(){expanded=!expanded;drawPage();$('schedule').scrollIntoView?.()}
+function move(i){if(busy||dirty&&!confirm('変更を破棄しますか？'))return;dirty=false;tab=i;render();$(anchors[i]).scrollIntoView?.()}
+function targetSave(){let t=val('target');if(t!==''&&Number.isInteger(+t)&&+t>=0&&+t<=calendar(m).days.length)act('rules',{rules:{target:+t}})}
+async function invite(){
+ if(!confirm('現在の案内キーと職員ログインを無効にして再発行しますか？'))return
+ let k=(await rpc('invite')).key
+ pop('<h2>職員用案内キー</h2><p>一度だけ表示します。職員にのみ共有してください。</p>'+field('案内キー','newKey',k,'text','readonly')+(location.protocol==='https:'?field('職員用案内リンク','share',new URL('index.html#'+k,location.href).href,'text','readonly onclick=this.select()'):'')+btn('閉じる','dialog.close()'))
+}
+function person(i){
+ let p=s.people[i]||{}
+ pop('<h2>職員設定</h2>'+field('氏名','name',p.name)+pick('区分','role',roles.map(r=>[r,r]),p.role||'社員')+field('職員番号（後日可）','num',p.number)+field(demo?'体験版ではPIN保存不可':'新しい4桁PIN（変更時のみ）','newPin','','password',demo?'disabled':'inputmode=numeric maxlength=4')+check('inactive','休止中',p.inactive)+
+ '<div id=pt>'+pick('パートの空欄','blank',[['','確認待ち'],['可','勤務可'],['不可','勤務不可']],p.blank)+field('月の最低勤務日数','min',p.min,'number')+field('月の上限勤務日数','max',p.max,'number')+'勤務可能時間・実働時間（h）'+all.map(t=>line(check('c'+t,times[t],p.allowed?.includes(t)),'<input aria-label="実働時間" style="width:90px" id=h'+t+' type=number step=.25 min=0 value="'+html(p.hours?.[t])+'">')).join('')+'</div>'+btn('保存','personSave('+i+')','go')+btn('戻る','dialog.close()'))
+ $('role').onchange=()=>$('pt').hidden=val('role')!=='パート';$('role').onchange()
+}
+function personSave(i){
+ let profile={name:val('name').trim(),role:val('role'),number:val('num').trim(),inactive:$('inactive').checked},pin=val('newPin')
+ if(!profile.name||pin&&!/^\d{4}$/.test(pin))return alert('氏名と4桁のPINを確認してください')
+ if(part(profile)){
+ Object.assign(profile,{min:val('min'),max:val('max'),blank:val('blank'),allowed:all.filter(t=>$('c'+t).checked),hours:Object.fromEntries(all.map(t=>[t,val('h'+t)]))})
+ if([profile.min,profile.max].some(n=>!Number.isInteger(+n)||+n<0||+n>31)||profile.max!==''&&+profile.min>+profile.max||Object.values(profile.hours).some(h=>+h<0||+h>9))return alert('勤務条件を確認してください')
+ }
+ act('person',{id:s.people[i]?.id,profile,pin})
+}
+
+function stale(){return s.plan&&(s.plan.version!==s.version||s.plan.source!==JSON.stringify(s.wishes)||JSON.stringify(s.plan.rules)!==JSON.stringify(s.rules))}
+function roster(){
+ let p=s.plan,c=calendar(m,s.rules),out='<h2>日勤勤務表</h2><p>毎日4人以上・7:30出勤と19:00終了が各1人以上。施設長は全ての配置人数から除外します。</p>'
+ out+='<div class=bar>'+btn(p?'再作成':'提出済みの希望でシフト作成','generate()','go',s.locked||!s.exists||!active(s).some(x=>s.wishes[x.id]?.submitted))+ (p?btn('Excel出力','excel()')+btn(s.locked?'確定解除':'勤務表を確定','lockPlan()','',!s.locked&&stale()):'')+'</div>'
+ if(!p)return box(out+'<p>提出済みの希望から仮案を作成します。条件未確認のパートは除外します。</p>')
+ let {rows,people}=p,warn=audit(s,m,rows,people)
+ if(stale())out+='<div class="hint warn">条件または提出内容が変更されました。保存案は閲覧のみです。</div>'
+ out+='<details class="hint '+(warn.length?'warn':'')+'"><summary>要確認 '+warn.length+'件</summary>'+warn.map(html).join('<br>')+'</details><p>早番・遅番は色分けしています。勤務欄を押すと修正でき、反映時に保存します。</p>'
+ let scroll='<div class=scroll id=sheet><table class=sheet><thead><tr><th>職員</th>'+c.days.map(i=>'<th class="'+(c.off(i)?'red':'')+'">'+(i+1)+' '+dayName(c,i)+'</th>').join('')+'</tr></thead><tbody>'
+ people.forEach((p,k)=>scroll+='<tr><td>'+html(p.name)+'</td>'+rows[p.id].map((t,i)=>'<td>'+btn(times[t]?.split('-')[0]||t,'adjust('+k+','+i+')',cls(t),s.locked||stale())+'</td>').join('')+'</tr>')
+ ;['配置人数','早番','遅番'].forEach((label,k)=>scroll+='<tr><td>'+label+'</td>'+c.days.map(i=>{let n=coverage(rows,people,i)[k];return '<td class="'+(n<(k?1:4)?'warn':'')+'">'+n+'</td>'}).join('')+'</tr>')
+ return box(out+'<details open><summary>勤務表を確認・修正</summary>'+scroll+'</tbody></table></div></details>')+box('<details><summary>職員別の勤務時間</summary><div class=scroll><table><tr>'+['氏名','出勤','有給','実働h','早番','遅番'].map(t=>'<th>'+t+'</th>').join('')+'</tr>'+people.map(p=>{let t=totals(rows[p.id],p);return '<tr>'+[p.name,t.n,t.paid,t.h??'未確認',t.e,t.l].map(v=>'<td>'+html(v)+'</td>').join('')+'</tr>'}).join('')+'</table></div></details>')
+}
+function generate(){expanded=true;if(s.plan&&!confirm('現在の保存案を上書きして再作成しますか？'))return;act('save',{plan:make(s,m)})}
+function adjust(k,i){
+ let p=s.plan.people[k],w=s.wishes[p.id],d=w?.submitted?w.days[i]:null
+ if(!ready(p)||!w?.submitted)return alert('勤務条件と提出状況を確認してください')
+ if(['有','休'].includes(d.code))return alert('希望休・有給は変更できません')
+ pop('<h2>'+html(p.name)+'　'+(i+1)+'日</h2><p>'+html(d.note)+'</p>'+pick('勤務時間','shift',[['公','公休'],...options(p,d.code).map(t=>[t,times[t]])],s.plan.rows[p.id][i])+btn('反映して保存','adjustSave('+k+','+i+')','go')+btn('戻る','dialog.close()'))
+}
+async function adjustSave(k,i){
+ let p=structuredClone(s.plan),row=p.rows[p.people[k].id],x=$('sheet').scrollLeft
+ row[i]=val('shift')
+ await act('save',{plan:p});$('sheet').scrollLeft=x
+}
+function lockPlan(){
+ let n=audit(s,m,s.plan.rows,s.plan.people).length
+ if(confirm(s.locked?'確定を解除しますか？ 受付は停止したままです。':'要確認 '+n+'件。受付を停止して確定しますか？'))act(s.locked?'unlock':'lock')
+}
+async function boot(){
+ home()
+ let r=localStorage.getItem(local('refresh'))
+ if(r){app.inert=true;try{remember(await http('/auth/v1/token?grant_type=refresh_token',{refresh_token:r}));await refresh()}catch{session=null;localStorage.removeItem(local('refresh'));home();say('ログインし直してください')} finally{app.inert=false}}
+}
+const enc=new TextEncoder();const crcTable=Array.from({length:256},(_,n)=>{for(let j=0;j<8;j++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});function crc(a){let n=0xffffffff;for(let x of a)n=crcTable[(n^x)&255]^(n>>>8);return (n^0xffffffff)>>>0}
+function zip(files){let out=[],cd=[],pos=0,cs=0;function head(n){let a=new Uint8Array(n),v=new DataView(a.buffer);return [a,(o,x)=>v.setUint16(o,x,true),(o,x)=>v.setUint32(o,x,true)]}for(let [name,data] of files){let nm=enc.encode(name),c=crc(data),[h,w,d]=head(30);d(0,0x04034b50);w(4,20);w(6,2048);d(14,c);d(18,data.length);d(22,data.length);w(26,nm.length);out.push(h,nm,data);let [g,x,y]=head(46);y(0,0x02014b50);x(4,20);x(6,20);x(8,2048);y(16,c);y(20,data.length);y(24,data.length);x(28,nm.length);y(42,pos);cd.push(g,nm);cs+=46+nm.length;pos+=30+nm.length+data.length}let [e,w,d]=head(22);d(0,0x06054b50);w(8,files.size);w(10,files.size);d(12,cs);d(16,pos);return new Blob([...out,...cd,e],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+
+function excel(){
+ const {people,rows}=s.plan,c=calendar(m,s.rules),z=new Map(),ss='http://schemas.openxmlformats.org/spreadsheetml/2006/main',rel='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pkg='http://schemas.openxmlformats.org/package/2006/relationships'
+ const add=(path,body)=>z.set(path,enc.encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+body))
+ const links=a=>'<Relationships xmlns="'+pkg+'">'+a.map(([type,path],i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+rel+'/'+type+'" Target="'+path+'"/>').join('')+'</Relationships>'
+ add('_rels/.rels',links([['officeDocument','xl/workbook.xml']]))
+ add('xl/_rels/workbook.xml.rels',links([['worksheet','worksheets/sheet1.xml'],['styles','styles.xml']]))
+ add('[Content_Types].xml','<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'+[['workbook','sheet'],['worksheets/sheet1','worksheet'],['styles','styles']].map(([path,t])=>'<Override PartName="/xl/'+path+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+t+'+xml"/>').join('')+'</Types>')
+ // Workbook has a distinct MIME type from individual worksheets.
+ z.set('[Content_Types].xml',enc.encode(new TextDecoder().decode(z.get('[Content_Types].xml')).replace('spreadsheetml.sheet+xml','spreadsheetml.sheet.main+xml')))
+ add('xl/workbook.xml','<workbook xmlns="'+ss+'" xmlns:r="'+rel+'"><sheets><sheet name="日勤" sheetId="1" r:id="rId1"/></sheets></workbook>')
+ let colors=['FFFFFF','D3E8EA','FFE5A9','DFDEFF','FFD9DB','D9F4E6']
+ add('xl/styles.xml','<styleSheet xmlns="'+ss+'"><fonts count="1"><font><sz val="10"/><name val="Meiryo"/></font></fonts><fills count="7"><fill><patternFill patternType="none"/></fill>'+colors.map(x=>'<fill><patternFill patternType="solid"><fgColor rgb="FF'+x+'"/></patternFill></fill>').join('')+'</fills><borders count="1"><border><bottom style="thin"><color rgb="FFCEDFE6"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="6">'+colors.map((_,i)=>'<xf numFmtId="0" fontId="0" fillId="'+(i+1)+'" borderId="0" xfId="0" applyAlignment="1" applyFill="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf>').join('')+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>')
+ let data='',n=0
+ function row(a,color=()=>0){data+='<row r="'+(++n)+'" ht="36" customHeight="1">'+a.map((v,j)=>'<c s="'+color(j)+'" '+(typeof v==='number'?'t="n"><v>'+v+'</v>':'t="inlineStr"><is><t>'+html(v).replace(/[\x00-\x08\x0B-\x0C\x0E-\x1F]/g,'')+'</t></is>')+'</c>').join('')+'</row>'}
+ row(['パシフィック 日勤',m,s.locked?'確定':'仮案','要確認',audit(s,m,rows,people).length,demo?'体験版':''],()=>1)
+ row(['職員名',...c.days.map(i=>(i+1)+'\n'+dayName(c,i)),'出勤','有給','実働h','早番','遅番'],j=>j&&j<=c.days.length&&c.off(j-1)?4:1)
+ for(let p of people){
+ let r=rows[p.id],t=totals(r,p)
+ row([p.name,...r.map(x=>times[x]?.replace('-','\n')||x),t.n,t.paid,t.h??'未確認',t.e,t.l],j=>j===0?1:({e:2,l:3,rest:4}[cls(r[j-1])]||0))
+ }
+ ;['配置（施設長除外）','7:30 出勤','19:00 終了'].forEach((x,k)=>{let a=c.days.map(i=>coverage(rows,people,i)[k]);row([x,...a],j=>!j?1:a[j-1]<(k?1:4)?4:5)})
+ add('xl/worksheets/sheet1.xml','<worksheet xmlns="'+ss+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="2" topLeftCell="B3" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="22" customWidth="1"/><col min="2" max="38" width="8" customWidth="1"/></cols><sheetData>'+data+'</sheetData><pageMargins left=".25" right=".25" top=".5" bottom=".5" header=".2" footer=".2"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="1"/></worksheet>')
+ let a=document.createElement('a');a.href=URL.createObjectURL(zip(z));a.download='パシフィック日勤_'+m+(demo?'_体験':'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+
+boot()
+</script></html>
