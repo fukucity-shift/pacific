@@ -245,7 +245,7 @@ function streak(row,prev,i){
  return n
 }
 const leaveMinutes=300
-const capMinutes=target=>target==null?null:target*8*60*3/4
+const capMinutes=target=>target==null?null:Math.max(0,target*8*60*3/4-60)
 const hourText=n=>n==null?'未確認':String(+(n/60).toFixed(3))
 function minutes(p,t){
  if(!part(p))return 480
@@ -263,7 +263,7 @@ function hourProblem(row,p,target){
  const {inclusive}=totals(row,p),cap=capMinutes(target)
  if(cap==null)return '社員の所定勤務日数が未設定です'
  if(inclusive==null)return '実働時間が未設定です'
- return inclusive>=cap?'有給込み '+hourText(inclusive)+'時間。'+hourText(cap)+'時間未満にしてください':''
+ return inclusive>cap?'有給込み '+hourText(inclusive)+'時間。'+hourText(cap)+'時間以内にしてください':''
 }
 function hourErrors(plan){
  return plan.people.filter(part).map(p=>{
@@ -294,7 +294,7 @@ function audit(s,m,rows,people){
    if(ready(p)&&n<+p.min&&target!=null){
     let remaining=capMinutes(target)-totals(row,p).inclusive
     let costs=p.allowed.map(t=>minutes(p,t)).filter(v=>v!=null)
-    if(costs.length&&remaining<=Math.min(...costs))note('時間上限により、これ以上出勤を追加できません')
+    if(costs.length&&remaining<Math.min(...costs))note('時間上限により、これ以上出勤を追加できません')
    }
   }
   if(!s.previous?.[id])note('前月末未確認')
@@ -333,10 +333,10 @@ function make(s,m){
    for(let {i,ts,e,l} of choices){
     if(n>=limit)break
     if(part(p)){
-     ts=ts.filter(t=>minutes(p,t)!=null&&spent+minutes(p,t)<cap)
+     ts=ts.filter(t=>minutes(p,t)!=null&&spent+minutes(p,t)<=cap)
      if(!ts.length)continue
      // Reserve enough time for the remaining requested days when possible.
-     const inexpensive=ts.filter(t=>spent+minutes(p,t)*(limit-n)<cap)
+     const inexpensive=ts.filter(t=>spent+minutes(p,t)*(limit-n)<=cap)
      if(inexpensive.length)ts=inexpensive
      else if(trial%2===0)ts=ts.filter(t=>minutes(p,t)===Math.min(...ts.map(x=>minutes(p,x))))
     }
@@ -562,7 +562,7 @@ async function reopen(){
 function togglePlan(){if(daysPending())return;expanded=!expanded;drawPage();$('schedule').scrollIntoView?.()}
 function move(i){if(busy||dirty&&!confirm('変更を破棄しますか？'))return;dirty=false;tab=i;render();$(anchors[i]).scrollIntoView?.()}
 function limitText(t){
- return t==null||t===''?'社員の所定勤務日数を入力してください。':'社員の所定 '+t+'日 × 8時間 ＝ '+t*8+'時間 ／ パート全員　有給込み '+hourText(capMinutes(t))+'時間未満'
+ return t==null||t===''?'社員の所定勤務日数を入力してください。':'社員の所定 '+t+'日 × 8時間 ＝ '+t*8+'時間 ／ パート上限（3/4 − 1時間）　有給込み '+hourText(capMinutes(t))+'時間まで'
 }
 function monthDaysForm(){
  const limit=calendar(m).days.length
@@ -642,7 +642,7 @@ function roster(){
  let scroll='<div class=scroll id=sheet><table class=sheet><thead><tr><th>職員</th>'+c.days.map(i=>'<th class="'+(c.off(i)?'red':'')+'">'+(i+1)+' '+dayName(c,i)+'</th>').join('')+'</tr></thead><tbody>'
  people.forEach((p,k)=>scroll+='<tr><td>'+html(p.name)+'</td>'+rows[p.id].map((t,i)=>'<td>'+btn(times[t]?.split('-')[0]||t,'adjust('+k+','+i+')',cls(t),s.locked||stale())+'</td>').join('')+'</tr>')
  ;['配置人数','早番','遅番'].forEach((label,k)=>scroll+='<tr><td>'+label+'</td>'+c.days.map(i=>{let n=coverage(rows,people,i)[k];return '<td class="'+(n<(k?1:4)?'warn':'')+'">'+n+'</td>'}).join('')+'</tr>')
- return box(out+'<details open><summary>勤務表を確認・修正</summary>'+scroll+'</tbody></table></div></details>')+box('<details><summary>職員別の勤務時間</summary><div class=scroll><table><tr>'+['氏名','出勤','パート設定日数','有給','実働h','有給込h','上限（未満）','早番','遅番'].map(t=>'<th>'+t+'</th>').join('')+'</tr>'+people.map(p=>{let t=totals(rows[p.id],p);return '<tr>'+[p.name,t.n,part(p)&&ready(p)?(+p.min===+p.max?p.min:p.min+'～'+p.max):'—',t.paid,t.h??'未確認',hourText(t.inclusive),part(p)?hourText(capMinutes(s.plan.targetDays)):'—',t.e,t.l].map(v=>'<td>'+html(v)+'</td>').join('')+'</tr>'}).join('')+'</table></div></details>')
+ return box(out+'<details open><summary>勤務表を確認・修正</summary>'+scroll+'</tbody></table></div></details>')+box('<details><summary>職員別の勤務時間</summary><div class=scroll><table><tr>'+['氏名','出勤','パート設定日数','有給','実働h','有給込h','上限h','早番','遅番'].map(t=>'<th>'+t+'</th>').join('')+'</tr>'+people.map(p=>{let t=totals(rows[p.id],p);return '<tr>'+[p.name,t.n,part(p)&&ready(p)?(+p.min===+p.max?p.min:p.min+'～'+p.max):'—',t.paid,t.h??'未確認',hourText(t.inclusive),part(p)?hourText(capMinutes(s.plan.targetDays)):'—',t.e,t.l].map(v=>'<td>'+html(v)+'</td>').join('')+'</tr>'}).join('')+'</table></div></details>')
 }
 function generate(){if(daysPending())return;expanded=true;if(s.plan&&!confirm('現在の保存案を上書きして再作成しますか？'))return;const plan=make(s,m),errors=hourErrors(plan)
  if(errors.length)return alert('勤務案を保存できません。'+errors.join('／'))
@@ -692,10 +692,10 @@ function excel(){
  let data='',n=0
  function row(a,color=()=>0){data+='<row r="'+(++n)+'" ht="36" customHeight="1">'+a.map((v,j)=>'<c s="'+color(j)+'" '+(typeof v==='number'?'t="n"><v>'+v+'</v>':'t="inlineStr"><is><t>'+html(v).replace(/[\x00-\x08\x0B-\x0C\x0E-\x1F]/g,'')+'</t></is>')+'</c>').join('')+'</row>'}
  row(['パシフィック 日勤',m,s.locked?'確定':'仮案','要確認',audit(s,m,rows,people).length,demo?'体験版':''],()=>1)
- row(['職員名',...c.days.map(i=>(i+1)+'\n'+dayName(c,i)),'出勤','有給','実働h','有給込h','上限未満h','早番','遅番'],j=>j&&j<=c.days.length&&c.off(j-1)?4:1)
+ row(['職員名',...c.days.map(i=>(i+1)+'\n'+dayName(c,i)),'出勤','有給','実働h','有給込h','上限h','早番','遅番'],j=>j&&j<=c.days.length&&c.off(j-1)?4:1)
  for(let p of people){
  let r=rows[p.id],t=totals(r,p)
- row([p.name,...r.map(x=>times[x]?.replace('-','\n')||x),t.n,t.paid,t.h??'未確認',t.inclusive==null?'未確認':+hourText(t.inclusive),part(p)?s.plan.targetDays*6:'',t.e,t.l],j=>j===0?1:({e:2,l:3,rest:4}[cls(r[j-1])]||0))
+ row([p.name,...r.map(x=>times[x]?.replace('-','\n')||x),t.n,t.paid,t.h??'未確認',t.inclusive==null?'未確認':+hourText(t.inclusive),part(p)?capMinutes(s.plan.targetDays)/60:'',t.e,t.l],j=>j===0?1:({e:2,l:3,rest:4}[cls(r[j-1])]||0))
  }
  ;['配置（施設長除外）','7:30 出勤','19:00 終了'].forEach((x,k)=>{let a=c.days.map(i=>coverage(rows,people,i)[k]);row([x,...a],j=>!j?1:a[j-1]<(k?1:4)?4:5)})
  add('xl/worksheets/sheet1.xml','<worksheet xmlns="'+ss+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="2" topLeftCell="B3" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="22" customWidth="1"/><col min="2" max="40" width="8" customWidth="1"/></cols><sheetData>'+data+'</sheetData><pageMargins left=".25" right=".25" top=".5" bottom=".5" header=".2" footer=".2"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="1"/></worksheet>')
