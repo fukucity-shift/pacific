@@ -219,6 +219,7 @@ main>header small{color:#b4eee5}#dashboard label,#login label{font-size:16px;col
 #monthRules small{display:block;font-size:14px;font-weight:400;overflow-wrap:anywhere}
 #monthRules input[type=number]{text-align:right}
 #daysState{font-weight:600;color:#155b56}
+.hourCap{background:#e5f5f0;color:#13594a;padding:10px;border-radius:7px;font-weight:600}.scroll table{white-space:nowrap}
 </style><body><main><div id=banner></div><header><small>パシフィック　／　管理者専用</small><h1>日勤シフト管理</h1></header><div id=accountTop></div><div id=app></div></main><div role=status id=msg></div><dialog id=modal></dialog><script>
 "use strict";
 const times=['7:30-16:30','8:00-17:00','8:30-17:30','9:00-18:00','9:30-18:30','10:00-19:00','7:30-13:00','8:00-13:30','13:00-18:30','13:30-19:00']
@@ -243,10 +244,32 @@ function streak(row,prev,i){
  while(work(a.pop()))n++
  return n
 }
+const leaveMinutes=300
+const capMinutes=target=>target==null?null:target*8*60*3/4
+const hourText=n=>n==null?'未確認':String(+(n/60).toFixed(3))
+function minutes(p,t){
+ if(!part(p))return 480
+ const h=Number(p.hours?.[t]),v=Math.round(h*60)
+ return h>0&&h<=9&&Math.abs(h*60-v)<1e-7?v:null
+}
 function totals(row,p){
- let n=row.filter(work).length,paid=row.filter(t=>t==='有').length
- let h=part(p)?(row.some(t=>work(t)&&!p.hours?.[t])?null:row.reduce((v,t)=>v+(work(t)?Number(p.hours[t]):0),0)):n*8
- return {n,paid,h,e:row.filter(early).length,l:row.filter(late).length}
+ const actual=row.filter(work).map(t=>minutes(p,t)),paid=row.filter(t=>t==='有').length
+ const sum=actual.includes(null)?null:actual.reduce((a,b)=>a+b,0)
+ const inclusive=sum==null?null:sum+paid*(part(p)?leaveMinutes:480)
+ return {n:actual.length,paid,h:sum==null?null:+hourText(sum),inclusive,e:row.filter(early).length,l:row.filter(late).length}
+}
+function hourProblem(row,p,target){
+ if(!part(p))return ''
+ const {inclusive}=totals(row,p),cap=capMinutes(target)
+ if(cap==null)return '社員の所定勤務日数が未設定です'
+ if(inclusive==null)return '実働時間が未設定です'
+ return inclusive>=cap?'有給込み '+hourText(inclusive)+'時間。'+hourText(cap)+'時間未満にしてください':''
+}
+function hourErrors(plan){
+ return plan.people.filter(part).map(p=>{
+ const problem=hourProblem(plan.rows[p.id],p,plan.targetDays)
+ return problem?p.name+'　'+problem:''
+ }).filter(Boolean)
 }
 function coverage(rows,people,i){
  let a=people.filter(counted).map(p=>rows[p.id]?.[i])
@@ -264,6 +287,16 @@ function audit(s,m,rows,people){
   let id=p.id,w=s.wishes[id],row=rows[id]||[],{n,paid}=totals(row,p),note=x=>warn.push(p.name+'　'+x)
   if(!w?.submitted)note('未提出')
   if(!ready(p))note('勤務条件未確認')
+  if(part(p)){
+   const problem=hourProblem(row,p,target)
+   if(problem)note(problem)
+   if(p.allowed?.some(t=>minutes(p,t)==null))note('実働時間未設定の勤務は配置対象外')
+   if(ready(p)&&n<+p.min&&target!=null){
+    let remaining=capMinutes(target)-totals(row,p).inclusive
+    let costs=p.allowed.map(t=>minutes(p,t)).filter(v=>v!=null)
+    if(costs.length&&remaining<=Math.min(...costs))note('時間上限により、これ以上出勤を追加できません')
+   }
+  }
   if(!s.previous?.[id])note('前月末未確認')
   if(!part(p)&&target!=null&&n+paid!==target)note('有給込 '+(n+paid)+' / '+target+'日')
   if(part(p)&&ready(p)&&(n<+p.min||n>+p.max))note('出勤 '+n+'日 ／ 設定 '+(+p.min===+p.max?p.min:p.min+'～'+p.max)+'日')
@@ -290,6 +323,8 @@ function make(s,m){
   const order=people.filter(p=>ready(p)&&s.wishes[p.id]?.submitted).map(p=>[p,Math.random()+(part(p)?0:2)]).sort((a,b)=>a[1]-b[1])
   for(let [p] of order){
    let row=table[p.id],pref=s.wishes[p.id].days,limit=part(p)?+p.max:target-row.filter(x=>x==='有').length
+   let spent=part(p)?row.filter(x=>x==='有').length*leaveMinutes:0
+   const cap=capMinutes(target)
    let used=all.map(()=>0),prev=s.previous?.[p.id],n=0
    let choices=days.map(i=>{
     let [k,e,l]=coverage(table,people,i),x=pref[i].code
@@ -297,10 +332,19 @@ function make(s,m){
    }).filter(c=>c.ts.length).sort((a,b)=>b.value-a.value)
    for(let {i,ts,e,l} of choices){
     if(n>=limit)break
+    if(part(p)){
+     ts=ts.filter(t=>minutes(p,t)!=null&&spent+minutes(p,t)<cap)
+     if(!ts.length)continue
+     // Reserve enough time for the remaining requested days when possible.
+     const inexpensive=ts.filter(t=>spent+minutes(p,t)*(limit-n)<cap)
+     if(inexpensive.length)ts=inexpensive
+     else if(trial%2===0)ts=ts.filter(t=>minutes(p,t)===Math.min(...ts.map(x=>minutes(p,x))))
+    }
     let weight=t=>(counted(p)&&((early(t)&&!e)||(late(t)&&!l))?16:0)-used[t]*2+Math.random()
     let t=ts.map(x=>[x,weight(x)]).sort((a,b)=>b[1]-a[1])[0][0]
     row[i]=t
     if(days.slice(i,i+5).some(j=>streak(row,prev,j)>4)){row[i]='公';continue}
+    if(part(p))spent+=minutes(p,t)
     used[t]++;n++
    }
    score+=Math.abs(n-limit)*100
@@ -327,7 +371,7 @@ function make(s,m){
   for(let p of people.filter(p=>!part(p)&&counted(p)))score+=loads[p.id][0]**2+loads[p.id][5]**2
   if(score<best){best=score;rows=table}
  }
- return {rows,people,version:s.version,source:JSON.stringify(s.wishes),rules:s.rules}
+ return {rows,people,targetDays:target,version:s.version,source:JSON.stringify(s.wishes),rules:s.rules}
 }
 const $=id=>document.getElementById(id),val=id=>$(id).value,html=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 const roles=['施設長','施設長代理','社員','パート']
@@ -517,16 +561,20 @@ async function reopen(){
 }
 function togglePlan(){if(daysPending())return;expanded=!expanded;drawPage();$('schedule').scrollIntoView?.()}
 function move(i){if(busy||dirty&&!confirm('変更を破棄しますか？'))return;dirty=false;tab=i;render();$(anchors[i]).scrollIntoView?.()}
+function limitText(t){
+ return t==null||t===''?'社員の所定勤務日数を入力してください。':'社員の所定 '+t+'日 × 8時間 ＝ '+t*8+'時間 ／ パート全員　有給込み '+hourText(capMinutes(t))+'時間未満'
+}
 function monthDaysForm(){
  const limit=calendar(m).days.length
  const inputs=active(s).filter(part).map(p=>{
   const base=p.min==null||p.max==null||p.min===''||p.max===''?'未設定':+p.min===+p.max?p.min+'日':p.min+'～'+p.max+'日'
-  const missing=[!p.blank?'空欄の扱い':'',!p.allowed?.length?'勤務可能時間':''].filter(Boolean)
+  const missing=[!p.blank?'空欄の扱い':'',!p.allowed?.length?'勤務可能時間':p.allowed.some(t=>minutes(p,t)==null)?'実働時間':''].filter(Boolean)
   return '<label class="dayLimit"><span>'+html(p.name)+'<small>基本 '+html(base)+(missing.length?' ／ '+missing.join('・')+'未設定':'')+'</small></span><input type="number" inputmode="numeric" step="1" min="0" max="'+limit+'" placeholder="基本" id="pd_'+html(p.id)+'" value="'+html(s.rules.partDays?.[p.id]??'')+'"> 日</label>'
  }).join('')
- return '<form id="monthRules" onsubmit="event.preventDefault();targetSave()" oninput="markDays()"><fieldset '+(s.locked||!s.exists?'disabled':'')+'>'+field('社員の所定勤務日数（有給含む）','target',calendar(m,s.rules).target,'number','min=0 max='+limit+' required')+'<h3>パートの出勤日数　'+m+'</h3><p>この月だけの日数を指定します。有給は別に数えます。空欄は職員情報の基本設定、0日は出勤なしです。</p>'+inputs+'<button class="primary" type="submit">日数を保存</button> <span id="daysState" role="status"></span></fieldset></form>'+(s.locked?'<p>確定済みのため変更できません。</p>':!s.exists?'<p>この月の受付を開始すると日数を設定できます。</p>':'')
+ return '<form id="monthRules" onsubmit="event.preventDefault();targetSave()" oninput="markDays()"><fieldset '+(s.locked||!s.exists?'disabled':'')+'>'+field('社員の所定勤務日数（有給含む）','target',calendar(m,s.rules).target,'number','min=0 max='+limit+' required')+'<h3>パートの出勤日数　'+m+'</h3><p class="hourCap" id="capInfo">'+limitText(calendar(m,s.rules).target)+'</p><p>有給は1日5時間として上限に含め、出勤日数には含めません。時間上限を優先します。空欄は基本設定、0日は出勤なしです。</p>'+inputs+'<button class="primary" type="submit">日数を保存</button> <span id="daysState" role="status"></span></fieldset></form>'+(s.locked?'<p>確定済みのため変更できません。</p>':!s.exists?'<p>この月の受付を開始すると日数を設定できます。</p>':'')
 }
 function markDays(){
+ $('capInfo').textContent=limitText(val('target'))
  dirty=true
  $('daysState').textContent='未保存です。日数を保存してからシフトを作成してください。'
 }
@@ -566,7 +614,7 @@ function person(i){
  let p=s.people[i]||{}
  if(i<0){$('member').value='';$('memberInfo').innerHTML=''}
  $('staffForm').innerHTML='<h3>職員登録・変更</h3>'+field('職員名','name',p.name)+pick('勤務区分','role',roles.map(r=>[r,r]),p.role||'社員')+field('職員番号（後日可）','num',p.number)+pick('利用状態','inactive',[['1','有効'],['0','無効（ログイン停止）']],p.inactive?'0':'1')+
- '<div id=pt><p>月ごとの出勤日数は「シフト作成」の「配置条件・月間日数」で変更できます。</p>'+pick('パートの空欄','blank',[['','確認待ち'],['可','勤務可'],['不可','勤務不可']],p.blank)+field('基本の最低出勤日数','min',p.min,'number')+field('基本の上限出勤日数','max',p.max,'number')+'勤務可能時間・実働時間（h）'+all.map(t=>line(check('c'+t,times[t],p.allowed?.includes(t)),'<input aria-label="実働時間" style="width:90px" id=h'+t+' type=number step=.25 min=0 value="'+html(p.hours?.[t])+'">')).join('')+'</div>'+btn('職員情報を保存','personSave('+i+')','primary')
+ '<div id=pt><p>月ごとの出勤日数は「シフト作成」の「配置条件・月間日数」で変更できます。</p>'+pick('パートの空欄','blank',[['','確認待ち'],['可','勤務可'],['不可','勤務不可']],p.blank)+field('基本の最低出勤日数','min',p.min,'number')+field('基本の上限出勤日数','max',p.max,'number')+'勤務可能時間・実働時間（h）<p>勤務可能な時間帯にチェックを入れ、休憩を除いた実働時間を入力してください。未入力の時間帯には自動配置されません。</p>'+all.map(t=>line(check('c'+t,times[t],p.allowed?.includes(t)),'<input aria-label="実働時間" style="width:90px" id=h'+t+' type=number step=.25 min=0 value="'+html(p.hours?.[t])+'">')).join('')+'</div>'+btn('職員情報を保存','personSave('+i+')','primary')
  if(i<0)$('staffForm').scrollIntoView?.()
  $('role').onchange=()=>$('pt').hidden=val('role')!=='パート';$('role').onchange()
 }
@@ -575,7 +623,7 @@ function personSave(i){if(daysPending())return;
  if(!profile.name)return alert('職員名を確認してください')
  if(part(profile)){
  Object.assign(profile,{min:val('min'),max:val('max'),blank:val('blank'),allowed:all.filter(t=>$('c'+t).checked),hours:Object.fromEntries(all.map(t=>[t,val('h'+t)]))})
- if([profile.min,profile.max].some(n=>!Number.isInteger(+n)||+n<0||+n>31)||profile.max!==''&&+profile.min>+profile.max||Object.values(profile.hours).some(h=>+h<0||+h>9))return alert('勤務条件を確認してください')
+ if([profile.min,profile.max].some(n=>!Number.isInteger(+n)||+n<0||+n>31)||profile.max!==''&&+profile.min>+profile.max||Object.values(profile.hours).some(h=>h!==''&&(!Number.isFinite(+h)||+h<=0||+h>9||Math.abs(h*60-Math.round(h*60))>1e-7)))return alert('勤務条件を確認してください')
  }
  act('person',{id:s.people[i]?.id,profile})
 }
@@ -587,14 +635,18 @@ function roster(){
  if(p)out+='<div class=actions><h3 id=planTitle>'+m+'　'+(s.locked?'確定済み':'日勤案')+'</h3>'+btn('Excel出力','excel()','primary',!s.locked&&stale())+'</div>'
  if(!p)return box(out+'<p>提出済みの希望から仮案を作成します。条件未確認のパートは除外します。</p>')
  let {rows,people}=p,warn=audit(s,m,rows,people)
+ out+='<p class="hourCap">'+limitText(p.targetDays)+'（有給1日5時間）</p>'
+ if(hourErrors(p).length)out+='<p class="warn">'+hourErrors(p).map(html).join('<br>')+'</p>'
  if(stale()&&!s.locked)out+='<div class="hint warn">条件または提出内容が変更されました。保存案は閲覧のみです。</div>'
  out+='<details class="hint '+(warn.length?'warn':'')+'"><summary>要確認 '+warn.length+'件</summary>'+warn.map(html).join('<br>')+'</details><p>早番・遅番は色分けしています。勤務欄を押すと修正でき、反映時に保存します。</p>'
  let scroll='<div class=scroll id=sheet><table class=sheet><thead><tr><th>職員</th>'+c.days.map(i=>'<th class="'+(c.off(i)?'red':'')+'">'+(i+1)+' '+dayName(c,i)+'</th>').join('')+'</tr></thead><tbody>'
  people.forEach((p,k)=>scroll+='<tr><td>'+html(p.name)+'</td>'+rows[p.id].map((t,i)=>'<td>'+btn(times[t]?.split('-')[0]||t,'adjust('+k+','+i+')',cls(t),s.locked||stale())+'</td>').join('')+'</tr>')
  ;['配置人数','早番','遅番'].forEach((label,k)=>scroll+='<tr><td>'+label+'</td>'+c.days.map(i=>{let n=coverage(rows,people,i)[k];return '<td class="'+(n<(k?1:4)?'warn':'')+'">'+n+'</td>'}).join('')+'</tr>')
- return box(out+'<details open><summary>勤務表を確認・修正</summary>'+scroll+'</tbody></table></div></details>')+box('<details><summary>職員別の勤務時間</summary><div class=scroll><table><tr>'+['氏名','出勤','パート設定日数','有給','実働h','早番','遅番'].map(t=>'<th>'+t+'</th>').join('')+'</tr>'+people.map(p=>{let t=totals(rows[p.id],p);return '<tr>'+[p.name,t.n,part(p)&&ready(p)?(+p.min===+p.max?p.min:p.min+'～'+p.max):'—',t.paid,t.h??'未確認',t.e,t.l].map(v=>'<td>'+html(v)+'</td>').join('')+'</tr>'}).join('')+'</table></div></details>')
+ return box(out+'<details open><summary>勤務表を確認・修正</summary>'+scroll+'</tbody></table></div></details>')+box('<details><summary>職員別の勤務時間</summary><div class=scroll><table><tr>'+['氏名','出勤','パート設定日数','有給','実働h','有給込h','上限（未満）','早番','遅番'].map(t=>'<th>'+t+'</th>').join('')+'</tr>'+people.map(p=>{let t=totals(rows[p.id],p);return '<tr>'+[p.name,t.n,part(p)&&ready(p)?(+p.min===+p.max?p.min:p.min+'～'+p.max):'—',t.paid,t.h??'未確認',hourText(t.inclusive),part(p)?hourText(capMinutes(s.plan.targetDays)):'—',t.e,t.l].map(v=>'<td>'+html(v)+'</td>').join('')+'</tr>'}).join('')+'</table></div></details>')
 }
-function generate(){if(daysPending())return;expanded=true;if(s.plan&&!confirm('現在の保存案を上書きして再作成しますか？'))return;act('save',{plan:make(s,m)})}
+function generate(){if(daysPending())return;expanded=true;if(s.plan&&!confirm('現在の保存案を上書きして再作成しますか？'))return;const plan=make(s,m),errors=hourErrors(plan)
+ if(errors.length)return alert('勤務案を保存できません。'+errors.join('／'))
+ return act('save',{plan})}
 function adjust(k,i){if(daysPending())return;
  let p=s.plan.people[k],w=s.wishes[p.id],d=w?.submitted?w.days[i]:null
  if(!ready(p)||!w?.submitted)return alert('勤務条件と提出状況を確認してください')
@@ -604,9 +656,12 @@ function adjust(k,i){if(daysPending())return;
 async function adjustSave(k,i){
  let p=structuredClone(s.plan),row=p.rows[p.people[k].id],x=$('sheet').scrollLeft
  row[i]=val('shift')
+ const problem=hourProblem(row,p.people[k],p.targetDays)
+ if(problem)return alert(problem)
  await act('save',{plan:p});$('sheet').scrollLeft=x
 }
 function lockPlan(){if(daysPending())return;
+ if(!s.locked&&hourErrors(s.plan).length)return alert(hourErrors(s.plan).join('／'))
  let n=audit(s,m,s.plan.rows,s.plan.people).length
  if(confirm(s.locked?'確定を解除しますか？ 受付は停止したままです。':'要確認 '+n+'件。受付を停止して確定しますか？'))act(s.locked?'unlock':'lock')
 }
@@ -637,13 +692,13 @@ function excel(){
  let data='',n=0
  function row(a,color=()=>0){data+='<row r="'+(++n)+'" ht="36" customHeight="1">'+a.map((v,j)=>'<c s="'+color(j)+'" '+(typeof v==='number'?'t="n"><v>'+v+'</v>':'t="inlineStr"><is><t>'+html(v).replace(/[\x00-\x08\x0B-\x0C\x0E-\x1F]/g,'')+'</t></is>')+'</c>').join('')+'</row>'}
  row(['パシフィック 日勤',m,s.locked?'確定':'仮案','要確認',audit(s,m,rows,people).length,demo?'体験版':''],()=>1)
- row(['職員名',...c.days.map(i=>(i+1)+'\n'+dayName(c,i)),'出勤','有給','実働h','早番','遅番'],j=>j&&j<=c.days.length&&c.off(j-1)?4:1)
+ row(['職員名',...c.days.map(i=>(i+1)+'\n'+dayName(c,i)),'出勤','有給','実働h','有給込h','上限未満h','早番','遅番'],j=>j&&j<=c.days.length&&c.off(j-1)?4:1)
  for(let p of people){
  let r=rows[p.id],t=totals(r,p)
- row([p.name,...r.map(x=>times[x]?.replace('-','\n')||x),t.n,t.paid,t.h??'未確認',t.e,t.l],j=>j===0?1:({e:2,l:3,rest:4}[cls(r[j-1])]||0))
+ row([p.name,...r.map(x=>times[x]?.replace('-','\n')||x),t.n,t.paid,t.h??'未確認',t.inclusive==null?'未確認':+hourText(t.inclusive),part(p)?s.plan.targetDays*6:'',t.e,t.l],j=>j===0?1:({e:2,l:3,rest:4}[cls(r[j-1])]||0))
  }
  ;['配置（施設長除外）','7:30 出勤','19:00 終了'].forEach((x,k)=>{let a=c.days.map(i=>coverage(rows,people,i)[k]);row([x,...a],j=>!j?1:a[j-1]<(k?1:4)?4:5)})
- add('xl/worksheets/sheet1.xml','<worksheet xmlns="'+ss+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="2" topLeftCell="B3" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="22" customWidth="1"/><col min="2" max="38" width="8" customWidth="1"/></cols><sheetData>'+data+'</sheetData><pageMargins left=".25" right=".25" top=".5" bottom=".5" header=".2" footer=".2"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="1"/></worksheet>')
+ add('xl/worksheets/sheet1.xml','<worksheet xmlns="'+ss+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="2" topLeftCell="B3" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="22" customWidth="1"/><col min="2" max="40" width="8" customWidth="1"/></cols><sheetData>'+data+'</sheetData><pageMargins left=".25" right=".25" top=".5" bottom=".5" header=".2" footer=".2"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="1"/></worksheet>')
  let a=document.createElement('a');a.href=URL.createObjectURL(zip(z));a.download='パシフィック日勤_'+m+(demo?'_体験':'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 
