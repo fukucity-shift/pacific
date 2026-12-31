@@ -504,7 +504,7 @@ function drawPage(){
  return '<div><button class="staffWish" id="wish'+i+'" aria-expanded="false" onclick="showStaff('+i+',true)"><strong>'+html(p.name)+(p.inactive?'（無効）':'')+'</strong><span class="'+(w?.submitted?'ok':'pending')+'">'+(w?.submitted?'提出済み':w?'下書き・未提出':'未入力')+(w?.proxy?'　代理':'')+'</span><small>'+stamp(w?.at)+'</small></button></div>'
  }).join('')
  $('body').innerHTML='<div class=workspace id=dashboard><nav class=jump aria-label="管理メニュー">'+tabs.map((x,i)=>'<a href="#'+anchors[i]+'">'+x+'</a>').join('')+'<button id=logout class=secondary onclick="exitApp()">ログアウト</button></nav>'+
- block(0,'受付状況','<div class=controls>'+monthBox()+btn('希望を代理入力','proxy()','primary',!canProxy()||!ps.length)+btn('再読み込み','refresh()','secondary')+'</div><p id=detailSummary>'+m+'　'+(s.locked?'確定済み':s.opened?'受付中':s.exists?'受付終了':'未受付')+' ／ 表示対象 '+visible.length+'名 ／ 提出済み '+n+'名</p>'+btn(s.opened?'受付を締め切る':s.exists?'受付を再開する':'受付を開始する','intake()','primary',s.locked)+'<details><summary>月別の受付状況</summary><table><thead><tr><th>対象月</th><th>受付</th><th>提出数</th></tr></thead><tbody>'+monthRows+'</tbody></table></details><details><summary>受付設定・案内リンク</summary><p>毎月1日に翌月分を自動で開始します。自動締切はありません。</p>'+btn('案内キーを再発行','invite()','',demo)+'</details>')+
+ block(0,'受付状況','<div class=controls>'+monthBox()+btn('希望を代理入力','proxy()','primary',!canProxy()||!ps.length)+btn('再読み込み','refresh()','secondary')+'</div><p id=detailSummary>'+m+'　'+(s.locked?'確定済み':s.opened?'受付中':s.exists?'受付終了':'未受付')+' ／ 表示対象 '+visible.length+'名 ／ 提出済み '+n+'名</p>'+btn(s.opened?'受付を締め切る':s.exists?'受付を再開する':'受付を開始する','intake()','primary',s.locked)+btn('スタッフ用URLをコピー','staffURL()','secondary',demo)+'<details><summary>月別の受付状況</summary><table><thead><tr><th>対象月</th><th>受付</th><th>提出数</th></tr></thead><tbody>'+monthRows+'</tbody></table></details><details><summary>受付設定・URLの再発行</summary><p>毎月1日に翌月分を自動で開始します。自動締切はありません。</p><p>通常は「スタッフ用URLをコピー」を使ってください。再発行すると以前のURLは使えなくなります。</p>'+btn('URLを再発行','staffURL(true)','',demo)+'</details>')+
  block(1,'シフト作成','<p>上で選んだ月の提出済み希望を使います。作成・修正した勤務表は自動保存されます。</p><div id=planner>'+btn(expanded?'配置条件・日勤案を閉じる':'配置条件・日勤案を開く','togglePlan()','primary')+'<p id=rosterStatus role=status>'+(s.locked?'確定済み':s.plan?'保存済み':'勤務表は未作成です')+'</p><div id=dayBody '+(expanded?'':'hidden')+'><details id=daysPanel><summary>配置条件・月間日数</summary><p>施設長を除き、毎日4名以上、早番・遅番は各1名以上。前月を含め最大4連勤。</p>'+monthDaysForm()+'<p>勤務条件未確認：'+(ps.filter(p=>!ready(monthPerson(p,s.rules))).map(p=>html(p.name)).join('、')||'なし')+'</p></details><p class=muted>'+(s.previous?'前月末の勤務を引き継ぎます。':'前月の勤務案がありません。前月末の連勤は別途確認してください。')+'</p>'+roster()+'</div></div>')+
  block(2,'職員別の提出状況','<p>職員名を押すと希望と備考を確認できます。提出日時は日本時間です。無効な職員は保存記録がある場合のみ表示します。</p><div id=viewer></div><div id=detailStaff>'+list+'</div>')+
  block(3,'職員・PIN設定','<p>登録 '+s.people.length+'人 ／ 有効 '+ps.length+'人 ／ PIN未設定 '+ps.filter(p=>!p.hasPin).length+'人</p><label for=member>職員名</label><select id=member onchange="memberInfo()">'+opt([['','職員を選択'],...s.people.map((p,i)=>[String(i),p.name+(p.inactive?'（無効）':'')])])+'</select><div id=memberInfo></div>'+btn('職員を新規登録','person(-1)')+'<div id=staffForm></div>')+'</div>'
@@ -605,10 +605,27 @@ async function targetSave(){
  $('daysPanel').open=true
  $('daysState').textContent=m+' の日数を保存しました。'
 }
-async function invite(){
- if(!confirm('現在の案内キーと職員ログインを無効にして再発行しますか？'))return
- let k=(await rpc('invite')).key
- pop('<h2>職員用案内キー</h2><p>一度だけ表示します。職員にのみ共有してください。</p>'+field('案内キー','newKey',k,'text','readonly')+(location.protocol==='https:'?field('職員用案内リンク','share',new URL('index.html#'+k,location.href).href,'text','readonly onclick=this.select()'):'')+btn('閉じる','dialog.close()'))
+async function staffURL(rotate=false){
+ if(busy||demo)return
+ if(rotate&&!confirm('以前のURLが使えなくなり、職員全員がログアウトします。PIN・提出内容は残ります。再発行しますか？'))return
+ busy=true
+ try{
+ const link=rpc(rotate?'invite':'staff_link').then(({key})=>{
+  if(!/^[0-9a-f]{48}$/.test(key))throw Error('リンクを取得できません')
+  return new URL('index.html#'+key,location.href).href
+ })
+ let copied=false
+ try{
+  if(window.ClipboardItem&&navigator.clipboard?.write){
+   await navigator.clipboard.write([new ClipboardItem({'text/plain':link.then(v=>new Blob([v],{type:'text/plain'}))})])
+  }else await navigator.clipboard.writeText(await link)
+  copied=true
+ }catch{}
+ const href=await link
+ pop('<h2>'+(rotate?'再発行しました':'スタッフ用URL')+'</h2><p role="status" id="copyStatus">'+(copied?'コピーしました。職員用LINEに貼り付けてください。':'下のURLを長押ししてコピーしてください。')+'</p>'+field('日勤の勤務希望用（職員限定）','share',href,'text','readonly onclick=this.select()')+'<p>毎月同じURLを使えます。4桁のPINは個別に伝えてください。</p>'+btn('閉じる','dialog.close()'))
+ dialog.addEventListener('close',()=>{if($('share'))$('share').value=''},{once:true})
+ if(!copied)$('share').select()
+ }finally{busy=false}
 }
 function person(i){
  let p=s.people[i]||{}
