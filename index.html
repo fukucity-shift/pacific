@@ -22,6 +22,8 @@ header small{color:white}.cal button{font-size:14px}.cal small{white-space:pre-l
 
 #choices button[data-value="blocked"],.cal button[data-value="blocked"]{background:#fff1f0;color:#8e2a27;border-color:#c97772}
 .cal button[data-value="blocked"] small{font-size:11px;white-space:normal;overflow-wrap:anywhere}
+
+#choices .choices.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 </style><body><main><div id=banner></div><header><h1>パシフィック 勤務希望入力</h1><small>日勤・職員用画面</small></header><div id=accountTop></div><div id=app></div></main><div role=status id=msg></div><dialog id=modal></dialog><script>
 "use strict";
 const times=['7:30-16:30','8:00-17:00','8:30-17:30','9:00-18:00','9:30-18:30','10:00-19:00','7:30-13:00','8:00-13:30','13:00-18:30','13:30-19:00']
@@ -32,7 +34,7 @@ const work=x=>x==='Y'||all.includes(x),early=x=>['0','6'].includes(x),late=x=>['
 const part=p=>p.role==='パート',counted=p=>p.role!=='施設長', active=s=>s.people.filter(p=>!p.inactive)
 const allowed=p=>part(p)?p.allowed||[]:full
 const limits={'早出☒':full.slice(1),'遅番☒':full.slice(0,5),'午前☒':['8','9'],'午後☒':['6','7']}
-const exclusions=p=>part(p)?['午前☒','午後☒']:['早出☒','遅番☒']
+const exclusions=p=>part(p)?['早出☒','午前☒','午後☒']:['早出☒','遅番☒']
 const ready=p=>!part(p)||!!(p.allowed?.length&&p.blank&&p.max!==''&&p.max!=null&&p.min!==''&&p.min!=null&&+p.max>=+p.min)
 function calendar(m,r={}){
  let [y,k]=m.split('-').map(Number),days=Array.from({length:new Date(y,k,0).getDate()},(_,i)=>i)
@@ -98,8 +100,8 @@ function wishes(i){
  $('memo').oninput=()=>{changed();edit.memo=val('memo')}
  $('note').oninput=()=>{changed();edit.days[day].note=val('note');calendarDraw()}
  const shifts=all.filter(t=>allowed(p).includes(t))
- const buttons=list=>'<div class="choices">'+list.map(t=>'<button type="button" data-value="'+tone(t)+'" data-code="'+t+'" aria-pressed="false" onclick="choose(this.dataset.code)">'+(work(t)?times[t].replace('-','～'):t==='休'?'希望休':t==='有'?'有給':t)+'</button>').join('')+'</div>'
- $('choices').innerHTML=buttons(shifts)+(p.canVisit?buttons(['Y']):'')+buttons(exclusions(p))+buttons(['休','有'])+'<small id="chosen" aria-live="polite">☒は勤務できない時間帯です。ほかの時間帯の勤務または公休になります。</small>'
+ const buttons=list=>'<div class="choices'+(list.length===3?' three':'')+'">'+list.map(t=>'<button type="button" data-value="'+tone(t)+'" data-code="'+t+'" aria-pressed="false" onclick="choose(this.dataset.code)">'+(work(t)?times[t].replace('-','～'):t==='休'?'希望休':t==='有'?'有給':t)+'</button>').join('')+'</div>'
+ $('choices').innerHTML=buttons(shifts)+(p.canVisit?buttons(['Y']):'')+buttons(exclusions(p))+buttons(['休','有'])+'<small id="chosen" aria-live="polite">'+(part(p)?'早出☒は7:30のみ不可、午前☒は7:30と8:00が不可、午後☒は13:00と13:30が不可です。':'☒は勤務できない時間帯です。ほかの時間帯の勤務または公休になります。')+'</small>'
  draw()
 }
 function changed(){dirty=true;$('state').textContent='変更あり（未保存）'}
