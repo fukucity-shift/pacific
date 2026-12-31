@@ -15,12 +15,17 @@ header small{color:white}.cal button{font-size:14px}.cal small{white-space:pre-l
 #choices .choices+.choices{margin:12px 0 6px}
 #choices .choices button{min-height:46px;padding:8px 1px;font-size:clamp(13px,3.9vw,16px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #choices button[aria-pressed=true]{outline:3px solid #174e60;outline-offset:1px}
+
+#choices button[data-code="Y"]{grid-column:1/-1;background:#eee5ff;color:#52317c;border-color:#9b84c2}
+.cal button[data-value="Y"]{background:#eee5ff;color:#52317c}
+.cal button[data-value="Y"] small{white-space:normal;overflow-wrap:anywhere;font-size:11px;line-height:1.2}
 </style><body><main><div id=banner></div><header><h1>パシフィック 勤務希望入力</h1><small>日勤・職員用画面</small></header><div id=accountTop></div><div id=app></div></main><div role=status id=msg></div><dialog id=modal></dialog><script>
 "use strict";
 const times=['7:30-16:30','8:00-17:00','8:30-17:30','9:00-18:00','9:30-18:30','10:00-19:00','7:30-13:00','8:00-13:30','13:00-18:30','13:30-19:00']
 const full=['0','1','2','3','4','5'], all=times.map((_,i)=>String(i))
 const holidays={2026:'0101 0112 0211 0223 0320 0429 0503 0504 0505 0506 0720 0811 0921 0922 0923 1012 1103 1123',2027:'0101 0111 0211 0223 0321 0322 0429 0503 0504 0505 0719 0811 0920 0923 1011 1103 1123'}
-const work=x=>all.includes(x),early=x=>['0','6'].includes(x),late=x=>['5','9'].includes(x)
+times.Y='ヤンキース'
+const work=x=>x==='Y'||all.includes(x),early=x=>['0','6'].includes(x),late=x=>['5','9'].includes(x)
 const part=p=>p.role==='パート',counted=p=>p.role!=='施設長', active=s=>s.people.filter(p=>!p.inactive)
 const allowed=p=>part(p)?p.allowed||[]:full
 const ready=p=>!part(p)||!!(p.allowed?.length&&p.blank&&p.max!==''&&p.max!=null&&p.min!==''&&p.min!=null&&+p.max>=+p.min)
@@ -76,7 +81,7 @@ const monthBox=()=>'<label for="month">対象月</label><input type="month" id="
 const logoutBtn=()=>btn(demo?'体験をリセット':'ログアウト','exitApp()')
 const dayName=(c,i)=>'日月火水木金土'[c.week(i)]
 const cls=t=>early(t)||t==='早'?'e':late(t)||t==='遅'?'l':['休','有'].includes(t)?'rest':''
-const tone=x=>early(x)||x==='早'?'E':late(x)||x==='遅'?'L':work(x)?'N':x
+const tone=x=>x==='Y'?'Y':early(x)||x==='早'?'E':late(x)||x==='遅'?'L':work(x)?'N':x
 let choice='',day=0
 function wishes(i){
  let p=s.people[i],w=s.wishes[p.id],c=calendar(m);focusId=p.id
@@ -89,7 +94,7 @@ function wishes(i){
  $('note').oninput=()=>{changed();edit.days[day].note=val('note');calendarDraw()}
  const shifts=all.filter(t=>allowed(p).includes(t))
  const buttons=list=>'<div class="choices">'+list.map(t=>'<button type="button" data-value="'+tone(t)+'" data-code="'+t+'" aria-pressed="false" onclick="choose(this.dataset.code)">'+(work(t)?times[t].replace('-','～'):t==='休'?'希望休':'有給')+'</button>').join('')+'</div>'
- $('choices').innerHTML=buttons(shifts)+buttons(['休','有'])+'<small id="chosen" aria-live="polite">勤務時間・希望休・有給を選択してください</small>'
+ $('choices').innerHTML=buttons(shifts)+(p.canVisit?buttons(['Y']):'')+buttons(['休','有'])+'<small id="chosen" aria-live="polite">勤務時間・希望休・有給を選択してください</small>'
  draw()
 }
 function changed(){dirty=true;$('state').textContent='変更あり（未保存）'}
@@ -114,6 +119,7 @@ function calendarDraw(){
  $('counts').textContent=['休','有','早','遅'].map((x,i)=>['希望休','有給','早番','遅番'][i]+' '+edit.days.filter(d=>tone(d.code)===tone(x)).length).join(' ／ ')
 }
 function submitWish(submitted){if(!submitted&&edit.submitted&&!confirm('提出を取り下げ下書きに戻しますか？'))return;act('wish',{id:focusId,wish:{...edit,submitted}})}
+
 
 function landing(title,content){
  $('accountTop').innerHTML=''
@@ -161,5 +167,6 @@ function drawPage(){
 
 
 window.onhashchange=()=>{if(!token)location.reload()}
+
 home()
 </script></html>
