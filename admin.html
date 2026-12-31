@@ -670,7 +670,8 @@ function stale(){return s.plan&&(s.plan.version!==s.version||s.plan.source!==JSO
 function roster(){
  let p=s.plan,c=calendar(m,s.rules),out='<h2>日勤勤務表</h2><p>毎日4人以上・7:30出勤と19:00終了が各1人以上。施設長は全ての配置人数から除外します。</p>'
  out+='<div id=rosterPanel class=actions>'+btn('提出済みの希望でシフト作成','generate()','primary',s.locked||!s.exists||!active(s).some(x=>s.wishes[x.id]?.submitted))+(p?btn(s.locked?'確定を解除する':'勤務表を確定する','lockPlan()','',!s.locked&&stale()):'')+btn('保存済みの案を開く','reopen()','secondary')+btn('確定・解除履歴','historyPanel()','secondary')+'</div>'
- if(p)out+='<div class=actions><h3 id=planTitle>'+m+'　'+(s.locked?'確定済み':'日勤案')+'</h3>'+btn('Excel出力','excel()','primary',!s.locked&&stale())+'</div>'
+ if(p)out+='<div class=actions><h3 id=planTitle>'+m+'　'+(s.locked?'確定済み':'日勤案')+'</h3>'+btn('一覧表をExcel出力','excel()','secondary',!s.locked&&stale())+'</div>'
+ if(p&&!demo)out+='<section class="copyBox"><h3>パシフィック専用Excel</h3><p>そのまま出力すると専用の書式で新規作成します。未提出者と夜勤の欄は空欄です。</p><details><summary>既存の勤務を残して原本のコピーに反映</summary><p>「R'+(+m.slice(0,4)-2018)+'.'+Number(m.slice(5))+'」シートがある原本を選択。未提出者と夜勤の勤務を残し、日勤人数を再計算します。</p><input type="file" id="pacFile" accept=".xlsx" aria-label="パシフィックのExcel原本"></details><label><input style="width:auto" type="checkbox" checked id="pacKeep"> 出勤0日の職員は反映しない</label><button id="pacExport" class="primary" onclick="copyPacific()" '+(!s.locked&&stale()?'disabled':'')+'>専用勤務表を出力</button></section>'
  if(!p)return box(out+'<p>提出済みの希望から仮案を作成します。条件未確認のパートは除外します。</p>')
  let {rows,people}=p,warn=audit(s,m,rows,people)
  out+='<p class="hourCap">'+limitText(p.targetDays)+'（有給1日5時間）</p>'
@@ -738,6 +739,160 @@ function excel(){
  ;['配置（施設長除外）','7:30 出勤','19:00 終了'].forEach((x,k)=>{let a=c.days.map(i=>coverage(rows,people,i)[k]);row([x,...a],j=>!j?1:a[j-1]<(k?1:4)?4:5)})
  add('xl/worksheets/sheet1.xml','<worksheet xmlns="'+ss+'"><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane xSplit="1" ySplit="2" topLeftCell="B3" state="frozen"/></sheetView></sheetViews><cols><col min="1" max="1" width="22" customWidth="1"/><col min="2" max="40" width="8" customWidth="1"/></cols><sheetData>'+data+'</sheetData><pageMargins left=".25" right=".25" top=".5" bottom=".5" header=".2" footer=".2"/><pageSetup paperSize="8" orientation="landscape" fitToWidth="1" fitToHeight="1"/></worksheet>')
  let a=document.createElement('a');a.href=URL.createObjectURL(zip(z));a.download='パシフィック日勤_'+m+(demo?'_体験':'')+'.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+const layoutStyles=[1, 2, 3, 4, 5, 4, 5],layoutZip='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'
+const dec=new TextDecoder()
+async function unzip(buf){let a=new Uint8Array(buf),v=new DataView(buf),end=-1;for(let i=a.length-22;i>=Math.max(0,a.length-65557);i--)if(v.getUint32(i,true)===0x06054b50){end=i;break}if(end<0)throw Error('ExcelのZIP形式を読み取れません');let total=0,p=v.getUint32(end+16,true),n=v.getUint16(end+10,true),files=new Map();for(let i=0;i<n;i++){if(v.getUint32(p,true)!==0x02014b50)throw Error('ZIP構造エラー');let method=v.getUint16(p+10,true),size=v.getUint32(p+20,true),l=v.getUint16(p+28,true),ex=v.getUint16(p+30,true),co=v.getUint16(p+32,true),off=v.getUint32(p+42,true),name=dec.decode(a.slice(p+46,p+46+l)),start=off+30+v.getUint16(off+26,true)+v.getUint16(off+28,true),data=a.slice(start,start+size);total+=v.getUint32(p+24,true);if(total>64000000||files.has(name))throw Error('Excelのサイズまたは構成を確認してください');if(method===8)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(method!==0)throw Error('未対応の圧縮形式');if(crc(data)!==v.getUint32(p+16,true))throw Error('ZIP CRC不一致');files.set(name,data);p+=46+l+ex+co}return files}
+function pacificSheet(files,month,staffRows,keepZero){
+ const fail=msg=>{throw Error(msg)}
+ const xml=name=>files.has(name)?dec.decode(files.get(name)):fail('専用のExcelファイル（.xlsx）を選択してください')
+ const [year,mo]=month.split('-').map(Number),days=new Date(year,mo,0).getDate()
+ const sheet='R'+(year-2018)+'.'+mo
+ const attr=(tag,key)=>tag.match(new RegExp(' '+key+'="([^"]*)"'))?.[1]||''
+ const tags=(src,tag)=>src.match(new RegExp('<'+tag+'\\s[^>]*>','g'))||[]
+ const clean=v=>String(v).normalize('NFKC').replace(/\s/g,'')
+ const tabs=tags(xml('xl/workbook.xml'),'sheet').filter(t=>clean(attr(t,'name'))===sheet)
+ if(tabs.length!==1)fail(sheet+' シートがあるパシフィック専用Excelを選択してください。')
+ const relation=tags(xml('xl/_rels/workbook.xml.rels'),'Relationship').find(r=>attr(r,'Id')===attr(tabs[0],'r:id'))
+ const path=attr(relation||'','Target').replace(/^\/?(?:xl\/)?/,'xl/')
+ if(!/^xl\/worksheets\/sheet\d+\.xml$/.test(path))fail('対象シートを確認できません')
+ const src=xml(path)
+ const txt=t=>Array.from(t.replace(/<rPh\b[^>]*>[\s\S]*?<\/rPh>/g,'' ).matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g),x=>x[1]).join('').replace(/&amp;/g,'&').replace(/&#160;/g,' ')
+ const strings=files.has('xl/sharedStrings.xml')?(xml('xl/sharedStrings.xml').match(/<si\b[^>]*>[\s\S]*?<\/si>/g)||[]).map(txt):[]
+ const cells=new Map(),pattern=/<c\s[^>]*?(?:\/>|>[\s\S]*?<\/c>)/g
+ for(let match of src.matchAll(pattern)){
+  let tag=match[0],key=attr(tag,'r'),type=attr(tag,'t'),v=tag.match(/<v>([^<]*)<\/v>/)?.[1]||''
+  if(cells.has(key))fail('重複セルを検出しました')
+  cells.set(key,{tag,v:type==='s'?strings[+v]:type==='inlineStr'?txt(tag):v,style:attr(tag,'s')})
+ }
+ const val=k=>cells.get(k)?.v||''
+ if(+val('A1')!==year||clean(val('A2'))!==mo+'月'||!clean(val('B1')).includes('パシフィック')||clean(val('A3'))!=='名前')fail('施設名、対象年月または日勤欄の書式が一致しません。')
+ const cols=Array.from({length:days},(_,i)=>i<25?String.fromCharCode(66+i):'A'+String.fromCharCode(65+i-25))
+ if(cols.some((c,i)=>+val(c+3)!==i+1))fail('日付の列が一致しません。')
+ let rows=[],end=6
+ while(end<70&&clean(val('A'+end))!=='出勤人数'){
+  if(clean(val('A'+end)))rows.push({r:end,name:val('A'+end)})
+  end++
+ }
+ if(end===70||!rows.length)fail('日勤と夜勤の境界を確認できません。')
+ let changes=new Map(),applied=[],kept=[],zero=[],styles=new Map()
+ for(let {r} of rows)for(let c of cols){
+  let x=cells.get(c+r)
+  if(x?.style&&x.v){let hist=styles.get(x.v)||new Map();hist.set(x.style,1+(hist.get(x.style)||0));styles.set(x.v,hist)}
+ }
+ const styleFor=v=>[...(styles.get(v)||[])].sort((a,b)=>b[1]-a[1])[0]?.[0]
+ function set(k,v,number=false){
+  let x=cells.get(k)
+  if(!x||/<f[ >\/]/.test(x.tag))fail(k+' が空の書式または数式のため中止しました。')
+  if(x.v===String(v))return
+  let style=number?x.style:styleFor(v)||(times.includes(v)?styleFor('9:00-18:00'):null)||x.style
+  changes.set(k,'<c r="'+k+'"'+(style?' s="'+style+'"':'')+(number?'><v>'+v+'</v>':' t="inlineStr"><is><t>'+html(v)+'</t></is>')+'</c>')
+ }
+ for(let p of staffRows){
+  let matches=rows.filter(o=>clean(o.name)===clean(p.name)||o.name.trim().split(/\s+/)[0].normalize('NFKC')===clean(p.name))
+  if(matches.length!==1||matches[0].person)fail(p.name+' さんの日勤行を一意に確認できません。氏名を確認してください。')
+  const dest=matches[0];dest.person=p
+  if(!p.submitted){kept.push(p.name);continue}
+  if(!Array.isArray(p.row)||p.row.length!==days)fail('勤務日数の列が一致しません')
+  if(!p.row.some(work)){
+   zero.push(p.name)
+   if(keepZero){kept.push(p.name);continue}
+  }
+  applied.push(p.name)
+  dest.shifts=p.row.map((t,i)=>{
+   if(!work(t)&&!['休','公','有'].includes(t))fail('不明な勤務区分です')
+   const v=work(t)?times[t]:t==='有'?'有休':'公'
+   set(cols[i]+dest.r,v)
+   return v
+  })
+ }
+ if(!applied.length)fail('反映対象の勤務がありません。提出状況と月間日数を確認してください。')
+ for(let o of rows)if(!o.person)fail('日勤欄にアプリ未登録の職員がいます。対象月と職員名を確認してください。')
+ cols.forEach((c,i)=>{
+  let count=0
+  for(let o of rows){
+   if(!counted(o.person))continue
+   let v=clean(o.shifts?.[i]??val(c+o.r))
+   if(['','公','休','公休','希望休','有給','有休'].includes(v))continue
+   if(!/^\d{1,2}:\d\d[-~〜ー]\d{1,2}:\d\d$/.test(v)&&v!=='ヤンキース')fail(c+o.r+' の勤務区分を判定できません。')
+   count++
+  }
+  set(c+end,count,true)
+ })
+ if(clean(val('A33'))==='氏名'&&clean(val('A34'))==='月出勤日数'){
+  for(let o of rows.filter(o=>o.shifts)){
+   const hits=[...'BCDEFGIJKLMN'].filter(c=>clean(val(c+33))===clean(o.person.name)||clean(val(c+33))===o.name.trim().split(/\s+/)[0].normalize('NFKC'))
+   if(hits.length!==1)fail('下段の集計欄で氏名を確認できません。')
+   const paid=o.shifts.filter(v=>v==='有休').length
+   set(hits[0]+34,o.shifts.filter(v=>v!=='公').length,true)
+   set(hits[0]+35,paid,true)
+  }
+ }
+ const updated=src.replace(pattern,tag=>changes.get(attr(tag,'r'))||tag)
+ files.set(path,enc.encode(updated))
+ return {applied,kept,zero,sheet,blob:zip(files)}
+}
+async function copyPacific(){
+ const file=$('pacFile').files[0]
+ 
+ if(!s.plan||(!s.locked&&stale())||daysPending())return
+ if(file&&(file.size>24000000||!file.name.toLowerCase().endsWith('.xlsx')))return alert('24MB以下の.xlsxを選択してください。')
+ const month=m,plan=s.plan,keep=$('pacKeep').checked,button=$('pacExport')
+ const source=plan.source?JSON.parse(plan.source):s.wishes
+ const rows=plan.people.map(p=>({name:p.name,role:p.role,row:plan.rows[p.id],submitted:!!source[p.id]?.submitted}))
+ button.disabled=true
+ try{
+  const result=file?pacificSheet(await unzip(await file.arrayBuffer()),month,rows,keep):await createPacific(month,rows,keep,s.locked)
+  if(month!==m||s.plan!==plan)throw Error('対象月が変わりました。再度選択してください。')
+  const {applied,kept,zero,sheet,blob}=result
+  if(!confirm(sheet+(file?' の日勤をコピーに反映します。':' の専用勤務表を新規作成します。')+'\n反映　'+applied.join('、')+(file?'\n原本の勤務を維持　':'\n空欄のまま　')+(kept.join('、')||'なし')+(zero.length?'\n出勤0日　'+zero.join('、'):'')+'\n出勤人数は施設長を除いて再集計します。夜勤は自動入力しません。'))return
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='パシフィック_'+month+'_日勤反映.xlsx';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)
+ }catch(e){alert(e.message||'Excelを読み込めませんでした。')}finally{button.disabled=false}
+}
+async function createPacific(month,people,keepZero,locked){
+ const files=await unzip(Uint8Array.from(atob(layoutZip),c=>c.charCodeAt(0)).buffer)
+ const [y,k]=month.split('-').map(Number),sheet='R'+(y-2018)+'.'+k
+ const path='xl/worksheets/sheet1.xml',values={A1:y,B1:'パシフィック',S1:'備考欄',A2:k+'月',A3:'名前',A17:'出勤人数',A19:'名前',A33:'氏名',A34:'月出勤日数',A35:'(内)有給日数'}
+ const styles={},applied=[],kept=[],zero=[],c=calendar(month),counts=c.days.map(()=>0)
+ const col=i=>i<25?String.fromCharCode(66+i):'A'+String.fromCharCode(65+i-25)
+ const [duty,off,paid,red,normal,redDay,weekday]=layoutStyles
+ if(people.length>11)throw Error('日勤欄が不足しています。職員数を確認してください。')
+ for(let i of c.days){
+  let a=col(i)
+  for(let n of [3,19]){
+   values[a+n]=i+1;values[a+(n+2)]=dayName(c,i)
+   styles[a+n]=c.off(i)?red:normal;styles[a+(n+2)]=c.off(i)?redDay:weekday
+  }
+ }
+ people.forEach((p,j)=>{
+  let n=j+6,b='BCDEFGIJKLMN'[j]
+  values['A'+n]=values[b+33]=p.name
+  if(!p.submitted){kept.push(p.name);return}
+  if(p.row.length!==c.days.length)throw Error('勤務日数を確認してください')
+  if(!p.row.some(work)){zero.push(p.name);if(keepZero){kept.push(p.name);return}}
+  applied.push(p.name)
+  values[b+34]=p.row.filter(t=>work(t)||t==='有').length
+  values[b+35]=p.row.filter(t=>t==='有').length
+  p.row.forEach((t,i)=>{
+   if(!work(t)&&!['休','有','公'].includes(t))throw Error('不明な勤務区分です')
+   let a=col(i)+n
+   values[a]=work(t)?times[t]:t==='有'?'有休':'公'
+   styles[a]=work(t)?duty:t==='有'?paid:off
+   if(counted(p)&&work(t))counts[i]++
+  })
+ })
+ if(!applied.length)throw Error('反映対象がありません。出勤日数を確認してください。')
+ counts.forEach((v,i)=>values[col(i)+17]=v)
+ values.T1=(locked?'確定':'未確定')+(kept.length?'　未反映：'+kept.join('、'):'')
+ const src=dec.decode(files.get(path))
+ const out=src.replace(/<c r="([A-Z]+\d+)"([^>]*?) t="inlineStr"><is><t>@\1@<\/t><\/is><\/c>/g,(_,a,attrs)=>{
+  let v=values[a],style=styles[a]?' s="'+styles[a]+'"':attrs
+  return '<c r="'+a+'"'+style+(v==null?'/>':typeof v==='number'?'><v>'+v+'</v></c>':' t="inlineStr"><is><t>'+html(v)+'</t></is></c>')
+ })
+ if(/@[A-Z]+\d+@/.test(out)||out===src)throw Error('書式の読み込みに失敗しました')
+ files.set(path,enc.encode(out))
+ files.set('xl/workbook.xml',enc.encode(dec.decode(files.get('xl/workbook.xml')).replaceAll('R2000.12',sheet)))
+ return {sheet,applied,kept,zero,blob:zip(files)}
 }
 
 boot()
