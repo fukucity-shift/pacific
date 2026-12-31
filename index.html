@@ -125,27 +125,30 @@ async function rpc(a,b={}){
  if(!['names','login','read','wish','logout'].includes(a))throw Error('操作できません')
  return http('/rest/v1/rpc/pacific_day',{a,b:{month:m,token,rev:s?.rev??0,version:s?.version??0,...b}})
 }
-function home(){
+let staffLink=''
+function linkNotice(message,retry=false){
+ app.innerHTML='<section><h2>職員ログイン</h2><p role="status">'+html(message)+'</p>'+(retry?btn('再試行','home()','go'):'')+'</section>'
+}
+async function home(){
  const key=location.hash.slice(1)
- app.innerHTML='<p class=notice>LINEなどで届いた職員専用の案内リンクを開いてください。キーの手入力は不要です。</p><section id=manual><details '+(key?'open':'')+'><summary>アクセスキーを手入力する場合</summary>'+field('案内リンクのアクセスキー','key',key,'password','autocomplete=off')+btn('接続','names()','go')+'</details></section><div id=who></div>'
- if(key)names()
+ staffLink=''
+ if(!/^[0-9a-f]{48}$/.test(key))return linkNotice('LINEなどで管理者から届いたスタッフ用URLを開いてください。')
+ linkNotice('職員一覧を読み込んでいます…')
+ let people
+ try{people=await rpc('names',{key})}
+ catch(e){
+  if(e.message.includes('案内キー'))return linkNotice('このリンクは使えません。管理者から届いた最新のスタッフ用URLを開いてください。')
+  return linkNotice('職員一覧を読み込めませんでした。通信状況を確認してください。',true)
+ }
+ if(!people.length)return linkNotice('選択できる職員がいません。管理者に確認してください。')
+ staffLink=key
+ app.innerHTML='<section><h2>職員ログイン</h2>'+pick('氏名','person',[['','氏名を選択'],...people.map(p=>[p.id,p.name])])+field('4桁のPIN','pin','','password','inputmode=numeric maxlength=4 autocomplete=off')+btn('ログイン','staffLogin()','go')+'</section>'
 }
-async function names(){
- $('who').innerHTML=''
- const key=val('key').trim()
- if(!key)return say('案内キーを入力してください')
- $('key').value=key
- const people=await rpc('names',{key})
- if(!people.length)return say('選択できる職員がいません。管理者に確認してください。')
- $('manual').hidden=true
- $('who').innerHTML='<section><h2>職員ログイン</h2>'+pick('氏名','person',[['','氏名を選択'],...people.map(p=>[p.id,p.name])])+field('4桁のPIN','pin','','password','inputmode=numeric maxlength=4 autocomplete=off')+btn('ログイン','staffLogin()','go')+btn('案内キーを変更','changeKey()')+'</section>'
-}
-function changeKey(){$('manual').hidden=false;$('who').innerHTML='';$('key').value=''}
 async function staffLogin(){
  if(!val('person')||!/^\d{4}$/.test(val('pin')))return say('氏名と4桁のPINを確認してください')
  const pin=val('pin');$('pin').value=''
  app.inert=true
- try{token=(await rpc('login',{key:val('key'),pin,id:val('person')})).token;await refresh()}finally{app.inert=false}
+ try{token=(await rpc('login',{key:staffLink,pin,id:val('person')})).token;await refresh()}finally{app.inert=false}
 }
 async function exitApp(){
  if(busy||dirty&&!confirm('未保存の変更を破棄しますか？'))return
@@ -157,5 +160,6 @@ function drawPage(){
 }
 
 
+window.onhashchange=()=>{if(!token)location.reload()}
 home()
 </script></html>
