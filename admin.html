@@ -220,6 +220,10 @@ main>header small{color:#b4eee5}#dashboard label,#login label{font-size:16px;col
 #monthRules input[type=number]{text-align:right}
 #daysState{font-weight:600;color:#155b56}
 .hourCap{background:#e5f5f0;color:#13594a;padding:10px;border-radius:7px;font-weight:600}.scroll table{white-space:nowrap}
+#choices .choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#choices .choices+.choices{margin:12px 0 6px}
+#choices .choices button{min-height:46px;padding:8px 1px;font-size:clamp(13px,3.9vw,16px);font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#choices button[aria-pressed=true]{outline:3px solid #174e60;outline-offset:1px}
 </style><body><main><div id=banner></div><header><small>パシフィック　／　管理者専用</small><h1>日勤シフト管理</h1></header><div id=accountTop></div><div id=app></div></main><div role=status id=msg></div><dialog id=modal></dialog><script>
 "use strict";
 const times=['7:30-16:30','8:00-17:00','8:30-17:30','9:00-18:00','9:30-18:30','10:00-19:00','7:30-13:00','8:00-13:30','13:00-18:30','13:30-19:00']
@@ -420,32 +424,33 @@ const logoutBtn=()=>btn(demo?'体験をリセット':'ログアウト','exitApp(
 const dayName=(c,i)=>'日月火水木金土'[c.week(i)]
 const cls=t=>early(t)||t==='早'?'e':late(t)||t==='遅'?'l':['休','有'].includes(t)?'rest':''
 const tone=x=>early(x)||x==='早'?'E':late(x)||x==='遅'?'L':work(x)?'N':x
-let choice='休',day=0
+let choice='',day=0
 function wishes(i){if(daysPending())return;
  let p=s.people[i],w=s.wishes[p.id],c=calendar(m);focusId=p.id
  edit=structuredClone(w||{days:c.days.map(()=>({code:'',note:''})),memo:''})
- choice='休';day=0
+ choice='';day=0
  if(dialog.open)dialog.close()
  pop('<div id=proxyEditor></div>')
  dialog.oncancel=e=>{if(dirty&&!confirm('未保存の入力を破棄しますか？'))e.preventDefault();else dirty=false}
- $('proxyEditor').innerHTML='<div class=box>'+box('<div class=row><h2>'+html(p.name)+'</h2>'+(staff?logoutBtn():btn('閉じる','leaveProxy()','secondary'))+'</div>'+(staff?monthBox():'<p>代理入力　'+m+'</p>')+'<p>提出期限：なし ／ '+(s.opened?'受付中':'受付終了・管理者のみ編集可')+'</p><p>空欄＝'+(part(p)?p.blank?'出勤'+p.blank:'確認待ち':'所定勤務日数の範囲内で出勤可能')+'</p><p class=status id=state>'+(w?.submitted?'提出済み':w?'下書き':'未提出')+'</p>')+
- box('<h2>希望を入力</h2><p class=demo><strong>勤務希望について</strong><br>必要な人数や他の職員の希望との兼ね合いで、ご希望どおりに勤務できない場合があります。あらかじめご了承ください。</p><p><small>希望区分を選んでから日付を押します。同じ希望区分の日付をもう一度押すと空欄に戻ります。</small></p><div id=choices></div><div id=cal class=cal></div><p id=counts></p><label id=noteLabel for=note>日付別備考</label><input id=note maxlength=150 placeholder="選択した日付の備考"><label for=memo>月全体の備考</label><textarea id=memo maxlength=400 placeholder="今月の連絡事項">'+html(edit.memo)+'</textarea><p><small>備考だけ変更するときは「備考のみ」を選んで日付を押してください。</small></p><div class=actions>'+btn('下書き保存（未提出）','submitWish(false)','',!canProxy())+btn('代理提出する','submitWish(true)','primary',!canProxy())+btn('閉じる','leaveProxy()','secondary')+'</div>')+'</div>'
+ $('proxyEditor').innerHTML='<div class=box>'+box('<div class=row><h2>'+html(p.name)+'</h2>'+(staff?logoutBtn():btn('閉じる','leaveProxy()','secondary'))+'</div>'+(staff?monthBox():'<p>代理入力　'+m+'</p>')+'<p>提出期限：なし ／ '+(s.opened?'受付中':'受付終了・管理者のみ編集可')+'</p><p>'+(part(p)&&p.blank!=='可'?(p.blank?'空欄＝出勤不可':'空欄の扱いは確認待ち'):'空欄の日は、勤務日数に合わせて出勤または公休になります。')+'</p><p class=status id=state>'+(w?.submitted?'提出済み':w?'下書き':'未提出')+'</p>')+
+ box('<h2>希望を入力</h2><p class=demo><strong>勤務希望について</strong><br>必要な人数や他の職員の希望との兼ね合いで、ご希望どおりに勤務できない場合があります。あらかじめご了承ください。</p><p><small>希望区分を選んでから日付を押します。同じ希望区分の日付をもう一度押すと空欄に戻ります。</small></p><div id=choices></div><div id=cal class=cal></div><p id=counts></p><label id=noteLabel for=note>日付別備考</label><input id=note maxlength=150 placeholder="選択した日付の備考"><label for=memo>月全体の備考</label><textarea id=memo maxlength=400 placeholder="今月の連絡事項">'+html(edit.memo)+'</textarea><p><small>備考だけ変更するときは、選択中のボタンをもう一度押して選択を解除し、日付を押してください。</small></p><div class=actions>'+btn('下書き保存（未提出）','submitWish(false)','',!canProxy())+btn('代理提出する','submitWish(true)','primary',!canProxy())+btn('閉じる','leaveProxy()','secondary')+'</div>')+'</div>'
  $('note').disabled=$('memo').disabled=!canProxy()
  $('memo').oninput=()=>{changed();edit.memo=val('memo')}
  $('note').oninput=()=>{changed();edit.days[day].note=val('note');calendarDraw()}
- let basic=part(p)?[['早','午前希'],['遅','午後希'],['可','出勤可能']]:[['早','午前希','7:30～16:30'],['遅','午後希','10:00～19:00'],['3','通常希','9:00～18:00']]
- basic.push(['休','◎ 希望休'],['有','有給'])
- let extra=[...allowed(p).filter(t=>part(p)||['1','2','4'].includes(t)).map(t=>[t,times[t]]),...(!part(p)?[['可','出勤可能']]:[]),['備','備考のみ']]
- let buttons=menu=>'<div class=choices>'+menu.map(([t,label,h])=>'<button data-value="'+tone(t)+'" data-code="'+t+'" aria-pressed="'+(t===choice)+'" onclick="choose(this.dataset.code)">'+label+(h?'<span>'+h+'</span>':'')+'</button>').join('')+'</div>'
- $('choices').innerHTML=buttons(basic)+'<details><summary>その他の時間指定・備考のみ</summary>'+buttons(extra)+'</details><small id=chosen>選択中　希望休</small>'
-
+ const shifts=all.filter(t=>allowed(p).includes(t))
+ const buttons=list=>'<div class="choices">'+list.map(t=>'<button type="button" data-value="'+tone(t)+'" data-code="'+t+'" aria-pressed="false" onclick="choose(this.dataset.code)">'+(work(t)?times[t].replace('-','～'):t==='休'?'希望休':'有給')+'</button>').join('')+'</div>'
+ $('choices').innerHTML=buttons(shifts)+buttons(['休','有'])+'<small id="chosen" aria-live="polite">勤務時間・希望休・有給を選択してください</small>'
  draw()
 }
 function changed(){dirty=true;$('state').textContent='変更あり（未保存）'}
-function choose(t){choice=t;$('chosen').textContent='選択中　'+(work(t)?times[t]:({'休':'希望休','有':'有給','早':'午前希','遅':'午後希','可':'出勤可能','備':'備考のみ'})[t]);for(let b of $('choices').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.code===t))}
+function choose(t){
+ choice=choice===t?'':t
+ $('chosen').textContent=choice?'選択中　'+(work(choice)?times[choice].replace('-','～'):choice==='休'?'希望休':'有給'):'選択なし'
+ for(let b of $('choices').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.code===choice))
+}
 function dateEdit(i){
  day=i
- if(canProxy()&&choice!=='備'){let d=edit.days[i];d.code=d.code===choice?'':choice;changed()}
+ if(canProxy()&&choice){let d=edit.days[i];d.code=(d.code===choice||d.code==='早'&&early(choice)||d.code==='遅'&&late(choice))?'':choice;changed()}
  draw()
 }
 function draw(){
@@ -456,7 +461,7 @@ function draw(){
 function calendarDraw(){
  let c=calendar(m)
  $('cal').innerHTML=[...'日月火水木金土'].map((x,i)=>'<div class="weekday '+(i===0?'sun':i===6?'sat':'')+'">'+x+'</div>').join('')+'<div></div>'.repeat(c.week(0))+edit.days.map(({code,note},i)=>'<button class="'+(i===day?'selected':'')+'" data-value="'+tone(code)+'" onclick="dateEdit('+i+')"><b class="'+(c.week(i)===6?'sat':c.off(i)?'sun':'')+'">'+(i+1)+(note?'●':'')+'</b><small>'+html(work(code)?times[code].replace('-','\n'):code)+'</small></button>').join('')
- $('counts').textContent=['休','有','早','遅','可'].map((x,i)=>['希望休','有給','早番','遅番','出勤可'][i]+' '+edit.days.filter(d=>tone(d.code)===tone(x)).length).join(' ／ ')
+ $('counts').textContent=['休','有','早','遅'].map((x,i)=>['希望休','有給','早番','遅番'][i]+' '+edit.days.filter(d=>tone(d.code)===tone(x)).length).join(' ／ ')
 }
 function submitWish(submitted){if(!canProxy())return;if(s.wishes[focusId]&&!confirm('現在の希望を上書きしますか？'))return;if(!submitted&&edit.submitted&&!confirm('提出を取り下げ下書きに戻しますか？'))return;act('wish',{id:focusId,wish:{...edit,submitted}})}
 
